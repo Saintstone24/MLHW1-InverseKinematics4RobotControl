@@ -1,0 +1,32 @@
+▶ python3 fk_grid_search.py ../datasets/reacher6_train_1.csv ../datasets/reacher6_test_1.csv
+Loading Train: ../datasets/reacher6_train_1.csv
+Loading Test: ../datasets/reacher6_test_1.csv
+Detected 3D System with 6 Joints.
+Train Samples: 54219 | Test Samples: 2694
+
+Phase 1: Grid Search CV (12 configs) on TRAIN set...
+----------------------------------------------------------------------------------------------------
+Layers   | LR       | Act      | CV Loss      | CV Std     | CV R2      | CV R2 Std
+----------------------------------------------------------------------------------------------------
+3        | 0.001    | relu     | 0.017679     | 0.002021   | 0.982319   | 0.002062
+3        | 0.001    | tanh     | 0.011070     | 0.000320   | 0.988927   | 0.000441
+3        | 0.005    | relu     | 0.027499     | 0.001145   | 0.972512   | 0.001249
+3        | 0.005    | tanh     | 0.050981     | 0.003440   | 0.949005   | 0.003260
+5        | 0.001    | relu     | 0.017655     | 0.001549   | 0.982320   | 0.001820
+5        | 0.001    | tanh     | 0.013272     | 0.000908   | 0.986731   | 0.000928
+5        | 0.005    | relu     | 0.027197     | 0.000327   | 0.972794   | 0.000610
+5        | 0.005    | tanh     | 0.114947     | 0.007085   | 0.885019   | 0.007020
+8        | 0.001    | relu     | 0.018262     | 0.001691   | 0.981753   | 0.001515
+8        | 0.001    | tanh     | 0.016282     | 0.002605   | 0.983701   | 0.002707
+8        | 0.005    | relu     | 0.028102     | 0.001702   | 0.971886   | 0.001665
+8        | 0.005    | tanh     | 0.669539     | 0.110035   | 0.329570   | 0.110992
+----------------------------------------------------------------------------------------------------
+Best Config found on Train Set: {'layers': 3, 'lr': 0.001, 'activation': 'tanh', 'mean_r2': np.float64(0.9889265775680542), 'std_r2': np.float64(0.0004412190957023756)}
+Saved 'top_models_comparison_r2.png'
+
+Phase 2: Retraining best model on FULL Train Set & Evaluating on Test Set...
+Final Test Set MSE: 0.007651
+Saved 'loss_curve_best_3L_tanh_0.001.png'
+Final Test Set R2: 0.9928
+Saved 'scatter_best_3D_3L_tanh_0.001.png'
+Model saved to: best_fit_3D_6J_3L_tanh_0.001.pth

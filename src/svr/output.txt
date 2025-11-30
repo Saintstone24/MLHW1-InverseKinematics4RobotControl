@@ -1,0 +1,220 @@
+▶ python3 svr-regressor.py ../datasets/reacher3_train_1.csv ../datasets/reacher3_test_1.csv
+Train Size: 15000 rows
+Test Size:  1000 rows
+
+--- Feature Engineering Configuration ---
+1. Standard (Inputs: x, q, dx)
+2. Feature Reduction (Inputs: q, dx -> Drops x)
+3. Feature Augmentation (Inputs: x, q, sin(q), cos(q), dx)
+4. Add to Grid Search (Test all above modes)
+Select mode (1-4): 4
+
+Loading Data (Base Mode: Augmentation to load full feature set)...
+
+--- Phase 1: Grid Search CV (180 configs) ---
+Train/Val Split: 5 Folds
+[1/180] Mode=stand Kernel=linear C=0.1 -> R2=0.0702
+[2/180] Mode=reduc Kernel=linear C=0.1 -> R2=0.0587
+[3/180] Mode=augme Kernel=linear C=0.1 -> R2=0.1878
+[4/180] Mode=stand Kernel=linear C=1.0 -> R2=0.0701
+[5/180] Mode=reduc Kernel=linear C=1.0 -> R2=0.0584
+[6/180] Mode=augme Kernel=linear C=1.0 -> R2=0.1874
+[7/180] Mode=stand Kernel=linear C=10.0 -> R2=0.0700
+[8/180] Mode=reduc Kernel=linear C=10.0 -> R2=0.0584
+[9/180] Mode=augme Kernel=linear C=10.0 -> R2=0.1874
+[10/180] Mode=stand Kernel=linear C=0.1 -> R2=0.0828
+[11/180] Mode=reduc Kernel=linear C=0.1 -> R2=0.0725
+[12/180] Mode=augme Kernel=linear C=0.1 -> R2=0.1955
+[13/180] Mode=stand Kernel=linear C=1.0 -> R2=0.0827
+[14/180] Mode=reduc Kernel=linear C=1.0 -> R2=0.0723
+[15/180] Mode=augme Kernel=linear C=1.0 -> R2=0.1952
+[16/180] Mode=stand Kernel=linear C=10.0 -> R2=0.0826
+[17/180] Mode=reduc Kernel=linear C=10.0 -> R2=0.0723
+[18/180] Mode=augme Kernel=linear C=10.0 -> R2=0.1953
+[19/180] Mode=stand Kernel=linear C=0.1 -> R2=0.0702
+[20/180] Mode=reduc Kernel=linear C=0.1 -> R2=0.0587
+[21/180] Mode=augme Kernel=linear C=0.1 -> R2=0.1878
+[22/180] Mode=stand Kernel=linear C=1.0 -> R2=0.0701
+[23/180] Mode=reduc Kernel=linear C=1.0 -> R2=0.0584
+[24/180] Mode=augme Kernel=linear C=1.0 -> R2=0.1874
+[25/180] Mode=stand Kernel=linear C=10.0 -> R2=0.0700
+[26/180] Mode=reduc Kernel=linear C=10.0 -> R2=0.0584
+[27/180] Mode=augme Kernel=linear C=10.0 -> R2=0.1874
+[28/180] Mode=stand Kernel=linear C=0.1 -> R2=0.0828
+[29/180] Mode=reduc Kernel=linear C=0.1 -> R2=0.0725
+[30/180] Mode=augme Kernel=linear C=0.1 -> R2=0.1955
+[31/180] Mode=stand Kernel=linear C=1.0 -> R2=0.0827
+[32/180] Mode=reduc Kernel=linear C=1.0 -> R2=0.0723
+[33/180] Mode=augme Kernel=linear C=1.0 -> R2=0.1952
+[34/180] Mode=stand Kernel=linear C=10.0 -> R2=0.0826
+[35/180] Mode=reduc Kernel=linear C=10.0 -> R2=0.0723
+[36/180] Mode=augme Kernel=linear C=10.0 -> R2=0.1953
+[37/180] Mode=stand Kernel=rbf C=0.1 -> R2=0.5369
+[38/180] Mode=reduc Kernel=rbf C=0.1 -> R2=0.4892
+[39/180] Mode=augme Kernel=rbf C=0.1 -> R2=0.5042
+[40/180] Mode=stand Kernel=rbf C=1.0 -> R2=0.6425
+[41/180] Mode=reduc Kernel=rbf C=1.0 -> R2=0.5994
+[42/180] Mode=augme Kernel=rbf C=1.0 -> R2=0.6407
+[43/180] Mode=stand Kernel=rbf C=10.0 -> R2=0.7040
+[44/180] Mode=reduc Kernel=rbf C=10.0 -> R2=0.6743
+[45/180] Mode=augme Kernel=rbf C=10.0 -> R2=0.7080
+[46/180] Mode=stand Kernel=rbf C=0.1 -> R2=0.5384
+[47/180] Mode=reduc Kernel=rbf C=0.1 -> R2=0.4919
+[48/180] Mode=augme Kernel=rbf C=0.1 -> R2=0.5073
+[49/180] Mode=stand Kernel=rbf C=1.0 -> R2=0.6434
+[50/180] Mode=reduc Kernel=rbf C=1.0 -> R2=0.6027
+[51/180] Mode=augme Kernel=rbf C=1.0 -> R2=0.6419
+[52/180] Mode=stand Kernel=rbf C=10.0 -> R2=0.7057
+[53/180] Mode=reduc Kernel=rbf C=10.0 -> R2=0.6767
+[54/180] Mode=augme Kernel=rbf C=10.0 -> R2=0.7115
+[55/180] Mode=stand Kernel=rbf C=0.1 -> R2=0.5369
+[56/180] Mode=reduc Kernel=rbf C=0.1 -> R2=0.4892
+[57/180] Mode=augme Kernel=rbf C=0.1 -> R2=0.5042
+[58/180] Mode=stand Kernel=rbf C=1.0 -> R2=0.6425
+[59/180] Mode=reduc Kernel=rbf C=1.0 -> R2=0.5994
+[60/180] Mode=augme Kernel=rbf C=1.0 -> R2=0.6407
+[61/180] Mode=stand Kernel=rbf C=10.0 -> R2=0.7040
+[62/180] Mode=reduc Kernel=rbf C=10.0 -> R2=0.6744
+[63/180] Mode=augme Kernel=rbf C=10.0 -> R2=0.7080
+[64/180] Mode=stand Kernel=rbf C=0.1 -> R2=0.5384
+[65/180] Mode=reduc Kernel=rbf C=0.1 -> R2=0.4919
+[66/180] Mode=augme Kernel=rbf C=0.1 -> R2=0.5073
+[67/180] Mode=stand Kernel=rbf C=1.0 -> R2=0.6434
+[68/180] Mode=reduc Kernel=rbf C=1.0 -> R2=0.6027
+[69/180] Mode=augme Kernel=rbf C=1.0 -> R2=0.6419
+[70/180] Mode=stand Kernel=rbf C=10.0 -> R2=0.7057
+[71/180] Mode=reduc Kernel=rbf C=10.0 -> R2=0.6767
+[72/180] Mode=augme Kernel=rbf C=10.0 -> R2=0.7115
+[73/180] Mode=stand Kernel=poly C=0.1 -> R2=0.3809
+[74/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1444
+[75/180] Mode=augme Kernel=poly C=0.1 -> R2=0.4748
+[76/180] Mode=stand Kernel=poly C=1.0 -> R2=0.3977
+[77/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1420
+[78/180] Mode=augme Kernel=poly C=1.0 -> R2=0.5388
+[79/180] Mode=stand Kernel=poly C=10.0 -> R2=0.3968
+[80/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1417
+[81/180] Mode=augme Kernel=poly C=10.0 -> R2=0.5418
+[82/180] Mode=stand Kernel=poly C=0.1 -> R2=0.3830
+[83/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1499
+[84/180] Mode=augme Kernel=poly C=0.1 -> R2=0.4763
+[85/180] Mode=stand Kernel=poly C=1.0 -> R2=0.3991
+[86/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1476
+[87/180] Mode=augme Kernel=poly C=1.0 -> R2=0.5398
+[88/180] Mode=stand Kernel=poly C=10.0 -> R2=0.3985
+[89/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1474
+[90/180] Mode=augme Kernel=poly C=10.0 -> R2=0.5436
+[91/180] Mode=stand Kernel=poly C=0.1 -> R2=0.3809
+[92/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1444
+[93/180] Mode=augme Kernel=poly C=0.1 -> R2=0.4748
+[94/180] Mode=stand Kernel=poly C=1.0 -> R2=0.3977
+[95/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1420
+[96/180] Mode=augme Kernel=poly C=1.0 -> R2=0.5388
+[97/180] Mode=stand Kernel=poly C=10.0 -> R2=0.3968
+[98/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1417
+[99/180] Mode=augme Kernel=poly C=10.0 -> R2=0.5418
+[100/180] Mode=stand Kernel=poly C=0.1 -> R2=0.3830
+[101/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1499
+[102/180] Mode=augme Kernel=poly C=0.1 -> R2=0.4763
+[103/180] Mode=stand Kernel=poly C=1.0 -> R2=0.3991
+[104/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1476
+[105/180] Mode=augme Kernel=poly C=1.0 -> R2=0.5398
+[106/180] Mode=stand Kernel=poly C=10.0 -> R2=0.3985
+[107/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1474
+[108/180] Mode=augme Kernel=poly C=10.0 -> R2=0.5436
+[109/180] Mode=stand Kernel=poly C=0.1 -> R2=0.2642
+[110/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1198
+[111/180] Mode=augme Kernel=poly C=0.1 -> R2=0.3860
+[112/180] Mode=stand Kernel=poly C=1.0 -> R2=0.3221
+[113/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1112
+[114/180] Mode=augme Kernel=poly C=1.0 -> R2=0.5760
+[115/180] Mode=stand Kernel=poly C=10.0 -> R2=0.3303
+[116/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1099
+[117/180] Mode=augme Kernel=poly C=10.0 -> R2=0.6700
+[118/180] Mode=stand Kernel=poly C=0.1 -> R2=0.2681
+[119/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1243
+[120/180] Mode=augme Kernel=poly C=0.1 -> R2=0.3911
+[121/180] Mode=stand Kernel=poly C=1.0 -> R2=0.3242
+[122/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1167
+[123/180] Mode=augme Kernel=poly C=1.0 -> R2=0.5795
+[124/180] Mode=stand Kernel=poly C=10.0 -> R2=0.3328
+[125/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1155
+[126/180] Mode=augme Kernel=poly C=10.0 -> R2=0.6730
+[127/180] Mode=stand Kernel=poly C=0.1 -> R2=0.2642
+[128/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1198
+[129/180] Mode=augme Kernel=poly C=0.1 -> R2=0.3860
+[130/180] Mode=stand Kernel=poly C=1.0 -> R2=0.3221
+[131/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1112
+[132/180] Mode=augme Kernel=poly C=1.0 -> R2=0.5760
+[133/180] Mode=stand Kernel=poly C=10.0 -> R2=0.3303
+[134/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1098
+[135/180] Mode=augme Kernel=poly C=10.0 -> R2=0.6700
+[136/180] Mode=stand Kernel=poly C=0.1 -> R2=0.2681
+[137/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1243
+[138/180] Mode=augme Kernel=poly C=0.1 -> R2=0.3911
+[139/180] Mode=stand Kernel=poly C=1.0 -> R2=0.3242
+[140/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1167
+[141/180] Mode=augme Kernel=poly C=1.0 -> R2=0.5795
+[142/180] Mode=stand Kernel=poly C=10.0 -> R2=0.3328
+[143/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1155
+[144/180] Mode=augme Kernel=poly C=10.0 -> R2=0.6730
+[145/180] Mode=stand Kernel=poly C=0.1 -> R2=0.4309
+[146/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1534
+[147/180] Mode=augme Kernel=poly C=0.1 -> R2=0.5029
+[148/180] Mode=stand Kernel=poly C=1.0 -> R2=0.5299
+[149/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1256
+[150/180] Mode=augme Kernel=poly C=1.0 -> R2=0.6584
+[151/180] Mode=stand Kernel=poly C=10.0 -> R2=0.5591
+[152/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1198
+[153/180] Mode=augme Kernel=poly C=10.0 -> R2=0.7084
+[154/180] Mode=stand Kernel=poly C=0.1 -> R2=0.4340
+[155/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1603
+[156/180] Mode=augme Kernel=poly C=0.1 -> R2=0.5060
+[157/180] Mode=stand Kernel=poly C=1.0 -> R2=0.5322
+[158/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1367
+[159/180] Mode=augme Kernel=poly C=1.0 -> R2=0.6602
+[160/180] Mode=stand Kernel=poly C=10.0 -> R2=0.5625
+[161/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1319
+[162/180] Mode=augme Kernel=poly C=10.0 -> R2=0.7130
+[163/180] Mode=stand Kernel=poly C=0.1 -> R2=0.4309
+[164/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1534
+[165/180] Mode=augme Kernel=poly C=0.1 -> R2=0.5029
+[166/180] Mode=stand Kernel=poly C=1.0 -> R2=0.5299
+[167/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1256
+[168/180] Mode=augme Kernel=poly C=1.0 -> R2=0.6583
+[169/180] Mode=stand Kernel=poly C=10.0 -> R2=0.5591
+[170/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1197
+[171/180] Mode=augme Kernel=poly C=10.0 -> R2=0.7084
+[172/180] Mode=stand Kernel=poly C=0.1 -> R2=0.4340
+[173/180] Mode=reduc Kernel=poly C=0.1 -> R2=0.1603
+[174/180] Mode=augme Kernel=poly C=0.1 -> R2=0.5060
+[175/180] Mode=stand Kernel=poly C=1.0 -> R2=0.5322
+[176/180] Mode=reduc Kernel=poly C=1.0 -> R2=0.1367
+[177/180] Mode=augme Kernel=poly C=1.0 -> R2=0.6602
+[178/180] Mode=stand Kernel=poly C=10.0 -> R2=0.5625
+[179/180] Mode=reduc Kernel=poly C=10.0 -> R2=0.1319
+[180/180] Mode=augme Kernel=poly C=10.0 -> R2=0.7130
+  > Plot saved to reacher31_grid_features_gridsearch_resource_profile.png
+Results saved to: reacher31_grid_features_svr_grid_search_results.csv
+
+==================================================
+BEST CONFIGURATION (R2: 0.7130)
+Feature Mode: augmentation
+Kernel: poly, C: 10.0, Gamma: auto, Eps: 0.1
+Degree: 4
+==================================================
+
+Saved Top 8 Comparison plot.
+
+--- Phase 2: Final Training on FULL Train Set ---
+Final Validation R2: 0.6416
+Final Validation MSE: 0.000802
+  > Metrics saved to profiling_reacher31_grid_features_final_27_11_2025_23_54_45.csv
+
+[Profiler Report]
+  > Duration: 35.71s
+  > Emissions: 0.0286 gCO2eq
+  > Energy: 0.000086 kWh
+  > CPU Mean: 106.8%
+  > RAM Peak: 550.3 MB
+  > Plot saved to reacher31_grid_features_final_training_resource_profile.png
+Saved plot: reacher31_grid_features_svr_best_val_scatter.png

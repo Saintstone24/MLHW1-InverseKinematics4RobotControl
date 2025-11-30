@@ -1,0 +1,2 @@
+timestamp,tag,duration_sec,cpu_mean_pct,cpu_max_pct,ram_max_mb,gpu_mean_pct,gpu_mem_max_mb,emissions_g,energy_kwh
+2025-11-30T14:15:01.874666,ffn_train,144.5439100265503,109.54151539068664,125.7,1353.46875,17.031570639305446,627.4375,0.37016183761168603,0.0011192672839448897

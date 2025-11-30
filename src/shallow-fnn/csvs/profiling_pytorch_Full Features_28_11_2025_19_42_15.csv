@@ -1,0 +1,2 @@
+timestamp,tag,duration_sec,cpu_mean_pct,cpu_max_pct,ram_max_mb,gpu_mean_pct,gpu_mem_max_mb,emissions_g,energy_kwh
+2025-11-28T19:42:15.123789,pytorch_Full Features,27.241655111312866,106.04192139737992,127.8,1278.54296875,14.995633187772926,625.4375,0.07893794213958517,0.0002386865611777562

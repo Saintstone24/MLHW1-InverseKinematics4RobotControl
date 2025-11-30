@@ -1,0 +1,2 @@
+timestamp,tag,duration_sec,cpu_mean_pct,cpu_max_pct,ram_max_mb,gpu_mean_pct,gpu_mem_max_mb,emissions_g,energy_kwh
+2025-11-30T00:41:05.167012,big3_n1000_p50_usable_reacher_standard_handcrafted_final,529.3520593643188,111.28647969861868,180.6,1400.55078125,80.09836751778987,832.5625,1.8371784505139979,0.005555120829570806

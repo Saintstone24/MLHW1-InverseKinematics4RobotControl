@@ -1,0 +1,74 @@
+#+TITLE: Inverse Kinematics for Robot Control through machine learning algorithms
+#+SUBTITLE: A research homework for Machine Learning (a.y. 2025/26)
+#+DATE: \today
+
+# --- OPTION SETTINGS ---
+# Disable the default Org title generation so we can customize the title page manually
+#+OPTIONS: title:nil toc:nil
+
+# --- LATEX PACKAGES & STYLING ---
+#+LATEX_CLASS: article
+#+LATEX_HEADER: \usepackage[margin=1in]{geometry}
+#+LATEX_HEADER: \usepackage{mathpazo}              % Palatino font
+#+LATEX_HEADER: \usepackage{hyperref}              % Clickable links for emails
+#+LATEX_HEADER: \usepackage{titlesec}              % Required to force page breaks
+
+# --- NEW PAGE PER SECTION ---
+# This command tells LaTeX to insert a page break before every top-level section
+#+LATEX_HEADER: \newcommand{\sectionbreak}{\clearpage}
+
+# --- AUTHOR, AFFILIATION & EMAILS ---
+# 1. We define the author HERE (in the body), ensuring Org doesn't overwrite it.
+# 2. We trigger the title page (\maketitle).
+# 3. We hide the page number (\thispagestyle{empty}).
+# 4. We force a page break (\clearpage).
+
+#+LATEX: \author{\textbf{Pietorsanti Tommaso} \\ Sapienza University of Rome \\ \texttt{\href{mailto:pietrosanti.1994391@studenti.uniroma1.it}{pietrosanti.1994391@studenti.uniroma1.it}} \\ \texttt{\href{mailto:saintstone.t@gmail.com}{saintstone.t@gmail.com}}}
+#+LATEX: \maketitle
+#+LATEX: \thispagestyle{empty}
+#+LATEX: \clearpage
+
+# Table of Contents
+#+TOC: headlines 2
+
+# --- BEGIN DOCUMENT CONTENT ---
+* Introduction
+** Problem Formulation
+** Key Findings
+** Report Structure
+* References and Acknowledgments
+** Machine used for computations
+** Datasets
+** The profiling class
+** Library used
+*** Pytorch
+*** Scikit Learn
+*** Mathplotlib
+** Metrics used
+*** R2 Score
+*** Residual Loss
+** Use of generative AI
+* Research Questions
+** Effects of feature reduction and feature augmentation
+** Effects of data augmentation through gaussian noise
+** Effects of data augmentation through learned forward kinematics
+* Experiments
+** Learning forward kinematics to augment the data
+** K-Nearest Neighbors (KNN)
+*** Findings
+** Support Vector Regression (SVR)
+*** Findings
+** Random Forest Regression
+*** Findings
+** Boosting methods
+*** Findings
+** Neural Networks
+*** Simple FeedForward Network (FFN)
+*** Deep FFN
+*** Wide FFN
+*** ResidualNets and DenseNets
+*** Findings
+* Conclusions
+** Findings
+** Further research
+** Related works

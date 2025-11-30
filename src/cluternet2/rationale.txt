@@ -1,0 +1,23 @@
+Hi gemini, i need to build a machine learning model that learns the differential dq - joint displacement - given the current position x - vector - as well as the current configuration q - also a vector - and the wished displacement from x - dx.
+
+
+f(x, q, dx) = q. f in R^{d}timesR^{n}timesR^{d}
+
+
+Where d is the dimensionality of the cartesian space - 2d or 3d based on the fact that the dataset (this is a supervised learning problem) contains the columns z/dz or not.
+
+
+What i would like to do is build pytorch models with 3 layers, 64 units, using tansig as the learning function. The loss is a physics informed one, with a .pth model that is loaded to weight out the cartesian error as well as the joint displacement error. The lambda regularisation term for this part of the loss for now is 1.0.
+
+
+I talked about pytorch models and not of a single model because what i want to do is use a different model for each region of the joint space. Since i know that the joint 1 varies between -pi and pi and the subsequent joints - no matter how many - vary between -1.8 and 1.8, i would like to split them based on sign using a binary mask of size n where n is the aforementioned number of joints and each binary string of size n has a 1 on position i is joint i is positive. This will yield 2^n distinct partitions of the dataset that can be used to learn the inverse kinematic function of each partition.
+
+
+What i would like to do then is following: the pytorch file will need a constructor for the basic model described above, always the same for each partition. It will require as argument using argparse the training model, the test model and the forward kinematics model. First the script will load the dataset, print its size and print the size for each partition of the bitmask. Then it will print the general form of the ik model and start training. Another parameter that can be specified is "-fill x" where x is the minimum number of samples per region. This is to use the given fk model not only for the loss function, but also to ensure that each partition has at least x samples to train from. The samples should be collected in the given way:
+
+
+Sampling a random configuration q use the given fk model to compute f(q) to get the current x position (the real function expects (q1, q2, ..., qn) and returns (x, y, z) or (x,y) is the cartesian dimensions are 2. Having obtained x and q, the model samples a small dq around q and computes f(q+dq) to obtain x+dx. Then extract from x+dx the dx and add to the region this new sample x, y, z (eventually), q1, ..., qn, dx, dy, dz (eventually) and dq1, ... ,dqn as the target to be learned. When you use the fk model to generate new data pay attention to the fact that each dq is in module lower than 10 degrees but the sum of |dqi| for i from 1 to n is greater than 10 degrees. This is what the dataset grants and should be granted by our synthetic data aswell.
+
+Having completed what is requested by the fill, start learning. One learned, make a plot for mse and r2score globally and one other plot for mse and r2score divided by bitmask. For the one divided by bitmask the graphs should be just 2 but contain different bars or curves for each bitmask.
+
+Subdivide this process in multiple files. More specifically, add the data augmentation process to a distinct file as well as the plot utils. Then leave the learnign part to the main pytorch.py file, which is the one that will be called with train.csv test.csv, the .pth fk model and -fill (optional!). If you understood everything, proceed.

@@ -1,0 +1,11 @@
+pandas
+numpy
+matplotlib
+scikit-learn
+psutil
+codecarbon
+nvidia-ml-py
+torch
+torchvision
+torchaudio
+catboost

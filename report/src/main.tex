@@ -1,0 +1,122 @@
+% Created 2025-11-27 Thu 16:43
+% Intended LaTeX compiler: pdflatex
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathpazo}              % Palatino font
+\usepackage{hyperref}              % Clickable links for emails
+\usepackage{titlesec}              % Required to force page breaks
+\newcommand{\sectionbreak}{\clearpage}
+\author{Tommaso Pietrosanti}
+\date{\today}
+\title{Inverse Kinematics for Robot Control through machine learning algorithms\\\medskip
+\large A research homework for Machine Learning (a.y. 2025/26)}
+\hypersetup{
+ pdfauthor={Tommaso Pietrosanti},
+ pdftitle={Inverse Kinematics for Robot Control through machine learning algorithms},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={Emacs 29.3 (Org mode 9.7.34)}, 
+ pdflang={English}}
+\usepackage{biblatex}
+
+\begin{document}
+
+\author{\textbf{Pietorsanti Tommaso} \\ Sapienza University of Rome \\ \texttt{\href{mailto:pietrosanti.1994391@studenti.uniroma1.it}{pietrosanti.1994391@studenti.uniroma1.it}} \\ \texttt{\href{mailto:saintstone.t@gmail.com}{saintstone.t@gmail.com}}}
+\maketitle
+\thispagestyle{empty}
+\clearpage
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+\section{Introduction}
+\label{sec:org316d141}
+\subsection{Problem Formulation}
+\label{sec:org48ec92b}
+\subsection{Key Findings}
+\label{sec:org06af02a}
+\subsection{Report Structure}
+\label{sec:org9655049}
+\section{References and Acknowledgments}
+\label{sec:org24bc232}
+\subsection{Machine used for computations}
+\label{sec:org70e97e9}
+\subsection{Datasets}
+\label{sec:org78728f2}
+\subsection{The profiling class}
+\label{sec:org6a9bbcc}
+\subsection{Library used}
+\label{sec:orgd80ba09}
+\subsubsection{Pytorch}
+\label{sec:org25694cf}
+\subsubsection{Scikit Learn}
+\label{sec:orgcbc3713}
+\subsubsection{Mathplotlib}
+\label{sec:org5c1e017}
+\subsection{Metrics used}
+\label{sec:org0d4645d}
+\subsubsection{R2 Score}
+\label{sec:org64d6e2f}
+\subsubsection{Residual Loss}
+\label{sec:org9bebe19}
+\subsection{Use of generative AI (Acknowledgment)}
+\label{sec:org31c8572}
+\section{Research Questions}
+\label{sec:org0514c51}
+\subsection{Effects of feature reduction and feature augmentation}
+\label{sec:org1fbe2a2}
+\subsection{Effects of data augmentation through gaussian noise}
+\label{sec:org93b53d5}
+\subsection{Effects of data augmentation through learned forward kinematics}
+\label{sec:orga89c46c}
+\section{Experiments}
+\label{sec:org83873e5}
+\subsection{Learning forward kinematics to augment the data}
+\label{sec:orgb79ee99}
+\subsection{K-Nearest Neighbors (KNN)}
+\label{sec:org4dbe8a2}
+\subsubsection{Findings}
+\label{sec:org87be374}
+\subsection{Support Vector Regression (SVR)}
+\label{sec:org16a7da3}
+\subsubsection{Findings}
+\label{sec:org30243d5}
+\subsection{Random Forest Regression}
+\label{sec:org02b9f75}
+\subsubsection{Findings}
+\label{sec:orge67dab1}
+\subsection{Boosting methods}
+\label{sec:org9024b9b}
+\subsubsection{Findings}
+\label{sec:org611a6a4}
+\subsection{Neural Networks}
+\label{sec:orgee999c7}
+\subsubsection{Simple FeedForward Network (FFN)}
+\label{sec:org0c63084}
+\subsubsection{Deep FFN}
+\label{sec:orgf302bbd}
+\subsubsection{Wide FFN}
+\label{sec:orge8988a1}
+\subsubsection{ResidualNets and DenseNets}
+\label{sec:org43004d6}
+\subsubsection{Findings}
+\label{sec:org1a8f680}
+\section{Conclusions}
+\label{sec:orgfe4608d}
+\subsection{Findings}
+\label{sec:orgd4de6b0}
+\subsection{Further research}
+\label{sec:orge0776c7}
+\subsection{Related works}
+\label{sec:orgacbef30}
+\end{document}

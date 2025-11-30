@@ -1,0 +1,2 @@
+timestamp,tag,duration_sec,cpu_mean_pct,cpu_max_pct,ram_max_mb,gpu_mean_pct,gpu_mem_max_mb,emissions_g,energy_kwh
+2025-11-27T20:39:57.373407,reacher31_FK_perc83_pos50_pert250_enhanced_standard,15.900832891464233,678.8238095238096,896.4,235.17578125,0.0,459.5625,0.020513936846717363,6.202848604163475e-05

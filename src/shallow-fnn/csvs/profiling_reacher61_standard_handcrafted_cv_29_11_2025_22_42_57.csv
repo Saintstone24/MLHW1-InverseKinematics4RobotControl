@@ -1,0 +1,2 @@
+timestamp,tag,duration_sec,cpu_mean_pct,cpu_max_pct,ram_max_mb,gpu_mean_pct,gpu_mem_max_mb,emissions_g,energy_kwh
+2025-11-29T22:42:57.190946,reacher61_standard_handcrafted_cv,1539.8491749763489,114.80101829875201,206.4,1360.87890625,9.489013092412526,649.4375,3.7268702406259773,0.011269027511735004
