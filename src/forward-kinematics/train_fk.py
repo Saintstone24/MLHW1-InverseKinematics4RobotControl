@@ -156,8 +156,8 @@ def main():
     param_grid = {
         'layers': [3, 5],
         'hidden_dim': [32, 64],
-        'lr': [0.001],
-        'activation': ['tanh'],
+        'lr': [0.001, 0.005],
+        'activation': ['tanh', 'relu'],
         'epochs': [50],
         'batch_size': [32],
         'patience': [10]

@@ -34,12 +34,12 @@ except ImportError:
 # --- CONFIG ---
 FFN_PARAM_RANGES = {
     'epochs': [50],
-    'dropout': [0.1],
+    'dropout': [0, 0.1],
     'activation': ['tanh'],
     'layers': [3, 5],
     'units': [64],
     'loss_type': ['mse'],
-    'lambda_pinn': [0.0] # Test with and without Physics
+    'lambda_pinn': [0.0, 1.0, 10.0] # Test with and without Physics
 }
 
 # --- MODEL ---
@@ -98,72 +98,73 @@ def main():
     print(f"Total combinations: {len(combinations)}")
 
     # --- Grid Search ---
-    for idx, params in enumerate(combinations):
-        print(f"[{idx+1}/{len(combinations)}] {params}")
+    with SystemProfiler(interval=0.5, plot_output="ffn_gs_profile.png", csv_tag="ffn_gs"):
+        for idx, params in enumerate(combinations):
+            print(f"[{idx+1}/{len(combinations)}] {params}")
 
-        # Enforce Standard mode if PINN is used
-        mode = params['feature_mode']
-        if params['lambda_pinn'] > 0 and mode == 'reduction':
-            print("  Skipping: PINN requires position (mode='standard')")
-            continue
+            # Enforce Standard mode if PINN is used
+            mode = params['feature_mode']
+            if params['lambda_pinn'] > 0 and mode == 'reduction':
+                print("  Skipping: PINN requires position (mode='standard')")
+                continue
 
-        X_curr, _ = data_utils.transform_features(df_train, q_cols, pos_cols, vel_cols, mode)
+            X_curr, _ = data_utils.transform_features(df_train, q_cols, pos_cols, vel_cols, mode)
 
-        fold_res = {'r2':[], 'mse':[], 'cart_mse':[]}
+            fold_res = {'r2':[], 'mse':[], 'cart_mse':[]}
 
-        for tr_ix, val_ix in kf.split(X_curr):
-            X_tr, X_val = X_curr[tr_ix], X_curr[val_ix]
-            y_tr, y_val = y_train_full[tr_ix], y_train_full[val_ix]
+            for tr_ix, val_ix in kf.split(X_curr):
+                X_tr, X_val = X_curr[tr_ix], X_curr[val_ix]
+                y_tr, y_val = y_train_full[tr_ix], y_train_full[val_ix]
 
-            sc_x, sc_y = StandardScaler(), StandardScaler()
-            X_tr_s = sc_x.fit_transform(X_tr)
-            y_tr_s = sc_y.fit_transform(y_tr)
-            X_val_s = sc_x.transform(X_val)
-            y_val_s_raw = y_val # keep raw for metrics, use transform for training if loss expects it?
-            # Usually we train on scaled y.
-            y_val_s = sc_y.transform(y_val)
+                sc_x, sc_y = StandardScaler(), StandardScaler()
+                X_tr_s = sc_x.fit_transform(X_tr)
+                y_tr_s = sc_y.fit_transform(y_tr)
+                X_val_s = sc_x.transform(X_val)
+                y_val_s_raw = y_val # keep raw for metrics, use transform for training if loss expects it?
+                # Usually we train on scaled y.
+                y_val_s = sc_y.transform(y_val)
 
-            loader_tr = data_utils.create_loader(X_tr_s, y_tr_s, batch_size=32, shuffle=True)
-            loader_val = data_utils.create_loader(X_val_s, y_val_s, batch_size=32)
+                loader_tr = data_utils.create_loader(X_tr_s, y_tr_s, batch_size=32, shuffle=True)
+                loader_val = data_utils.create_loader(X_val_s, y_val_s, batch_size=32)
 
-            model = FFN(X_tr_s.shape[1], y_tr_s.shape[1], params['layers'], params['units'], params['activation'], params['dropout']).to(device)
-            optimizer = optim.Adam(model.parameters(), lr=0.001)
+                model = FFN(X_tr_s.shape[1], y_tr_s.shape[1], params['layers'], params['units'], params['activation'], params['dropout']).to(device)
+                optimizer = optim.Adam(model.parameters(), lr=0.001)
 
-            # Loss Setup
-            if params['lambda_pinn'] > 0 and fk_wrapper:
-                criterion = data_utils.PhysicsInformedLoss(
-                    fk_wrapper, scaler_X=sc_x, scaler_y=sc_y,
-                    lambda_pinn=params['lambda_pinn'],
-                    base_loss=params['loss_type'],
-                    dim_info=dim_info, device=device
-                )
-            else:
-                criterion = nn.L1Loss() if params['loss_type'] == 'mae' else nn.MSELoss()
+                # Loss Setup
+                if params['lambda_pinn'] > 0 and fk_wrapper:
+                    criterion = data_utils.PhysicsInformedLoss(
+                        fk_wrapper, scaler_X=sc_x, scaler_y=sc_y,
+                        lambda_pinn=params['lambda_pinn'],
+                        base_loss=params['loss_type'],
+                        dim_info=dim_info, device=device
+                    )
+                else:
+                    criterion = nn.L1Loss() if params['loss_type'] == 'mae' else nn.MSELoss()
 
-            for _ in range(params['epochs']):
-                data_utils.train_epoch(model, loader_tr, criterion, optimizer, device)
+                for _ in range(params['epochs']):
+                    data_utils.train_epoch(model, loader_tr, criterion, optimizer, device)
 
-            # Evaluate Metrics
-            model.eval()
-            with torch.no_grad():
-                pred_s = model(torch.tensor(X_val_s, dtype=torch.float32).to(device)).cpu().numpy()
-            pred = sc_y.inverse_transform(pred_s)
+                # Evaluate Metrics
+                model.eval()
+                with torch.no_grad():
+                    pred_s = model(torch.tensor(X_val_s, dtype=torch.float32).to(device)).cpu().numpy()
+                pred = sc_y.inverse_transform(pred_s)
 
-            fold_res['r2'].append(r2_score(y_val, pred))
-            fold_res['mse'].append(mean_squared_error(y_val, pred))
+                fold_res['r2'].append(r2_score(y_val, pred))
+                fold_res['mse'].append(mean_squared_error(y_val, pred))
 
-            if fk_wrapper:
-                df_val_fold = df_train.iloc[val_ix]
-                q_curr = df_val_fold[q_cols].values
-                x_curr = df_val_fold[pos_cols].values
-                dx_tgt = df_val_fold[vel_cols].values
+                if fk_wrapper:
+                    df_val_fold = df_train.iloc[val_ix]
+                    q_curr = df_val_fold[q_cols].values
+                    x_curr = df_val_fold[pos_cols].values
+                    dx_tgt = df_val_fold[vel_cols].values
 
-                c_mse, _ = data_utils.compute_cartesian_error(pred, q_curr, x_curr, dx_tgt, fk_wrapper, device)
-                fold_res['cart_mse'].append(c_mse)
+                    c_mse, _ = data_utils.compute_cartesian_error(pred, q_curr, x_curr, dx_tgt, fk_wrapper, device)
+                    fold_res['cart_mse'].append(c_mse)
 
-        res_entry = {**params, 'mean_r2': np.mean(fold_res['r2']), 'mean_mse': np.mean(fold_res['mse'])}
-        if fk_wrapper: res_entry['mean_cart_mse'] = np.mean(fold_res['cart_mse'])
-        results.append(res_entry)
+            res_entry = {**params, 'mean_r2': np.mean(fold_res['r2']), 'mean_mse': np.mean(fold_res['mse'])}
+            if fk_wrapper: res_entry['mean_cart_mse'] = np.mean(fold_res['cart_mse'])
+            results.append(res_entry)
 
     data_utils.save_results_csv(results, "ffn_grid_search_results.csv")
 

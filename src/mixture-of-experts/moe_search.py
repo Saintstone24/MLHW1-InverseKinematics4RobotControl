@@ -34,13 +34,13 @@ except ImportError:
 
 # --- GRID SEARCH CONFIG ---
 MOE_GRID = {
-    'fill': [0, 500],           # Synthetic samples per expert
+    'fill': [1000, 2500],           # Synthetic samples per expert
     'layers': [3, 5],
     'units': [64],
-    'lambda_pinn': [0.5],       # Physics weight
+    'lambda_pinn': [0.0, 1.0, 10.0],       # Physics weight
     'partition_mode': ['sign', 'quadrant'], # 'sign' = 2^n, 'quadrant' = 4^n
     'epochs': [50],
-    'batch_size': [64],
+    'batch_size': [32],
     'lr': [0.001]
 }
 
@@ -49,7 +49,7 @@ class ExpertModel(nn.Module):
     def __init__(self, input_dim, output_dim, config):
         super(ExpertModel, self).__init__()
         layers = []
-        act_fn = nn.ReLU()
+        act_fn = nn.Tanh()
 
         layers.append(nn.Linear(input_dim, config['units']))
         layers.append(act_fn)

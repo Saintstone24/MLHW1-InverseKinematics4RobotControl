@@ -28,7 +28,7 @@ except ImportError:
 class SystemProfiler(ContextDecorator):
     def __init__(self, interval=0.5, monitor_cpu=True, monitor_gpu=True,
                  plot_output=None, print_report=False,
-                 measure_carbon=True, country_iso_code=None,
+                 measure_carbon=True,
                  save_csv=True, csv_tag=None):
         """
         Enhanced Profiler with Adaptive Plotting.
@@ -48,7 +48,6 @@ class SystemProfiler(ContextDecorator):
             try:
                 self._carbon_tracker = EmissionsTracker(
                     measure_power_secs=interval,
-                    country_iso_code=country_iso_code,
                     save_to_file=False,
                     log_level='error'
                 )

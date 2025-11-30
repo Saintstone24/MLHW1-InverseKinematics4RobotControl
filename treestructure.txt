@@ -87,20 +87,6 @@
 │       ├── main.pdf
 │       └── main.tex
 ├── src
-│   ├── cluternet2
-│   │   ├── cv_results_with_cartesian.png
-│   │   ├── cv_results_with_std.png
-│   │   ├── data_utils.py
-│   │   ├── global_results.png
-│   │   ├── ik_experts_full.pth
-│   │   ├── main.py
-│   │   ├── partition_results.png
-│   │   ├── plot_utils.py
-│   │   ├── __pycache__
-│   │   │   ├── data_utils.cpython-312.pyc
-│   │   │   └── plot_utils.cpython-312.pyc
-│   │   ├── rationale.txt
-│   │   └── scatter_analysis.png
 │   ├── datasets
 │   │   ├── augmenter.py
 │   │   ├── big3_n1000_p50_usable_reacher.csv
@@ -109,19 +95,26 @@
 │   │   ├── reacher3_test_2.csv
 │   │   ├── reacher3_train_1.csv
 │   │   ├── reacher3_train_1_FK_perc299_pos67_pert671_enhanced.csv
+│   │   ├── reacher3_train_1_FK_perc499_enhanced.csv
 │   │   ├── reacher3_train_1_FK_perc49_enhanced.csv
 │   │   ├── reacher3_train_1_FK_perc83_pos50_pert250_enhanced.csv
 │   │   ├── reacher3_train_2.csv
+│   │   ├── reacher4_test_1.csv
+│   │   ├── reacher4_train_1.csv
 │   │   ├── reacher6_test_1.csv
-│   │   └── reacher6_train_1.csv
-│   ├── ensembles
-│   │   └── weaklearners-boosted.py
+│   │   ├── reacher6_test_2.csv
+│   │   ├── reacher6_train_1.csv
+│   │   └── reacher6_train_2.csv
 │   ├── forward-kinematics
-│   │   ├── best_fit_2D_3J_3L_tanh_0.001.pth
-│   │   ├── best_fit_3D_6J_3L_tanh_0.001.pth
+│   │   ├── best_fk_model_2DD.pth
+│   │   ├── best_fk_model_3DD-4J.pth
 │   │   ├── best_fk_model.pth
+│   │   ├── fk_training_curve_2D.png
+│   │   ├── fk_training_curve_3D_4J.png
 │   │   ├── output-reacher3.txt
 │   │   ├── output-reacher6.txt
+│   │   ├── __pycache__
+│   │   │   └── train_fk.cpython-312.pyc
 │   │   └── train_fk.py
 │   ├── knn
 │   │   ├── csvs
@@ -133,14 +126,25 @@
 │   │   │   ├── reacher31_FK_perc83_pos50_pert250_enhanced_standard_knn_grid_search_results.csv
 │   │   │   ├── reacher31_reduction_knn_grid_search_results.csv
 │   │   │   └── reacher31_standard_knn_grid_search_results.csv
+│   │   ├── knn_grid_search_results.csv
 │   │   ├── knn-regressor.py
-│   │   ├── profiled_script.py
-│   │   └── script.py
-│   ├── random-forests
-│   │   ├── extra_trees.py
-│   │   └── random-forest.py
-│   ├── requirements.txt
-│   ├── shallow-fnn
+│   │   ├── reacher31_FK_perc499_enhanced_standard_knn_best_TEST_scatter.png
+│   │   ├── reacher31_FK_perc499_enhanced_standard_knn_best_TRAIN_scatter.png
+│   │   ├── reacher31_standard_knn_best_test_scatter.png
+│   │   ├── reacher31_standard_knn_best_TEST_scatter.png
+│   │   ├── reacher31_standard_knn_best_TRAIN_scatter.png
+│   │   ├── reacher41_standard_knn_best_TEST_scatter.png
+│   │   └── reacher41_standard_knn_best_TRAIN_scatter.png
+│   ├── mixture-of-experts
+│   │   ├── moe_cv_results.png
+│   │   ├── moe_experts_full.pth
+│   │   ├── moe_global_results.png
+│   │   ├── moe_global_scatter.png
+│   │   ├── moe_grid_search_results.csv
+│   │   ├── moe_partition_performance.png
+│   │   ├── moe.py
+│   │   └── moe_search.py
+│   ├── neural-networks
 │   │   ├── csvs
 │   │   │   ├── big3_n1000_p50_usable_reacher_standard_ffn_grid_search_results.csv
 │   │   │   ├── big3_n1000_p50_usable_reacher_standard_handcrafted_metrics.csv
@@ -192,18 +196,27 @@
 │   │   │   ├── reacher61_standard_handcrafted_metrics.csv
 │   │   │   └── svr_results.csv
 │   │   ├── ffn_grid_search_results.csv
-│   │   ├── ffn_gs_profile.png
-│   │   ├── profiling_30_11_2025_18_48_34.csv
 │   │   ├── pytorch_grid_search_ffn.py
-│   │   ├── reacher31_standard_ffn_grid_search_R2-0.48_model_scatter.png
-│   │   ├── reacher31_standard_ffn_grid_search_R2-0.53_model_scatter.png
-│   │   ├── reacher31_standard_ffn_grid_search_R2-0.59_model_scatter.png
-│   │   ├── reacher31_standard_ffn_grid_search_top3_models_summary.csv
+│   │   ├── rank1_standard_scatter.png
+│   │   ├── rank2_standard_scatter.png
 │   │   ├── reacher31_standard_single_ffn_cv_stability.png
 │   │   ├── reacher31_standard_single_ffn_final_scatter.png
-│   │   ├── single-ffn-train.py
 │   │   ├── single-ffn-train-test.py
+│   │   ├── top3_summary.csv
 │   │   └── trace-grid-search.txt
+│   ├── random-forests
+│   │   ├── profiling_rf_gs_30_11_2025_21_58_35.csv
+│   │   ├── profiling_rf_gs_30_11_2025_22_02_41.csv
+│   │   ├── profiling_rf_gs_30_11_2025_22_03_13.csv
+│   │   ├── profiling_rf_gs_30_11_2025_22_06_39.csv
+│   │   ├── random-forest-regressor.py
+│   │   ├── reacher31_standard_rf_best_TEST_scatter.png
+│   │   ├── reacher31_standard_rf_best_TRAIN_scatter.png
+│   │   ├── reacher41_standard_rf_best_TEST_scatter.png
+│   │   ├── reacher41_standard_rf_best_TRAIN_scatter.png
+│   │   ├── rf_grid_search_results.csv
+│   │   └── rf_gs_profile.png
+│   ├── requirements.txt
 │   ├── svr
 │   │   ├── csvs
 │   │   │   ├── profiling_reacher31_grid_features_final_27_11_2025_23_54_45.csv
@@ -215,9 +228,9 @@
 │   │   ├── output.txt
 │   │   ├── profiling_reacher61_standard_gs_29_11_2025_23_36_07.csv
 │   │   ├── reacher61_standard_gridsearch_resource_profile.png
-│   │   ├── svr-regression.py
-│   │   ├── svr-regressor.py
-│   │   └── svr-regressorv2.py
+│   │   ├── svr_final_scatter.png
+│   │   ├── svr-regressorv2.py
+│   │   └── svr_results.csv
 │   └── utils
 │       ├── data_utils.py
 │       ├── plot_utils.py
@@ -228,4 +241,4 @@
 │       └── system_profiler.py
 └── treestructure.txt
 
-25 directories, 204 files
+24 directories, 218 files
