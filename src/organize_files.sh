@@ -13,6 +13,34 @@ fi
 echo "Starting organization from: $SRC_DIR"
 echo "----------------------------------------"
 
+# Function to handle move with conflict resolution
+move_with_resolution() {
+    local src_file="$1"
+    local dest_dir="$2"
+    local filename=$(basename "$src_file")
+    local dest_file="$dest_dir/$filename"
+
+    if [ -e "$dest_file" ]; then
+        # Conflict detected: Generate timestamp
+        # Format: _ts-DD-MM.HH-MM
+        local timestamp=$(date +"_ts-%d-%m.%H-%M")
+
+        # Extract extension and base name
+        local extension="${filename##*.}"
+        local base="${filename%.*}"
+
+        # New filename
+        local new_filename="${base}${timestamp}.${extension}"
+        local new_dest_file="$dest_dir/$new_filename"
+
+        echo "  [RESOLVED] Conflict for '$filename'. Renaming to '$new_filename'"
+        mv "$src_file" "$new_dest_file"
+    else
+        # No conflict, just move
+        mv "$src_file" "$dest_file"
+    fi
+}
+
 # Iterate over every directory inside src/
 for dir in "$SRC_DIR"/*/; do
     # Strip trailing slash
@@ -22,8 +50,8 @@ for dir in "$SRC_DIR"/*/; do
     # Skip if not a directory (just safety)
     if [ ! -d "$dir" ]; then continue; fi
 
-    # Skip special folders if necessary (like __pycache__), purely aesthetic
-    if [[ "$dirname" == "__pycache__" || "$dirname" == "venv" || "$dirname" == "datasets"]]; then continue; fi
+    # Skip special folders
+    if [[ "$dirname" == "__pycache__" || "$dirname" == "venv" || "$dirname" == "datasets" ]]; then continue; fi
 
     echo "Scanning: $dirname"
 
@@ -41,26 +69,10 @@ for dir in "$SRC_DIR"/*/; do
             mkdir -p "$target_csv_dir"
         fi
 
-        folder_warning_issued=false
-
         for file in "$dir"/*.csv; do
-            filename=$(basename "$file")
-            destination="$target_csv_dir/$filename"
-
-            if [ -e "$destination" ]; then
-                # File exists: Issue ONE warning for the folder if not done yet
-                if [ "$folder_warning_issued" = false ]; then
-                    echo "  [WARN] Duplicate CSVs found in '$dirname/csvs'. Skipping duplicates."
-                    folder_warning_issued=true
-                fi
-            else
-                # Move file
-                mv "$file" "$destination"
-            fi
+            move_with_resolution "$file" "$target_csv_dir"
         done
-        if [ "$folder_warning_issued" = false ]; then
-            echo "  -> Moved $count_csv CSVs to $dirname/csvs/"
-        fi
+        echo "  -> Processed $count_csv CSVs into $dirname/csvs/"
     fi
 
     # ==========================================
@@ -77,22 +89,11 @@ for dir in "$SRC_DIR"/*/; do
             echo "  -> Created new diagram folder: diagrams/$dirname"
         fi
 
-        moved_count=0
         for file in "$dir"/*.png; do
-            filename=$(basename "$file")
-            destination="$target_diagram_dir/$filename"
-
-            if [ -e "$destination" ]; then
-                echo "  [WARN] Image '$filename' already exists in diagrams/$dirname. Skipping."
-            else
-                mv "$file" "$destination"
-                ((moved_count++))
-            fi
+            move_with_resolution "$file" "$target_diagram_dir"
         done
 
-        if [ "$moved_count" -gt 0 ]; then
-            echo "  -> Moved $moved_count PNGs to diagrams/$dirname/"
-        fi
+        echo "  -> Processed $count_png PNGs into diagrams/$dirname/"
     fi
 
     echo ""
