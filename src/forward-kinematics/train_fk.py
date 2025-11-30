@@ -5,140 +5,113 @@ import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
 import pandas as pd
 import numpy as np
+import sys
+import os
+import argparse
+import itertools
 from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import r2_score
-import itertools
-import sys
-import re
-import matplotlib.pyplot as plt
-import argparse
+from pathlib import Path
 
-# Set style for plots
-plt.style.use('ggplot')
+# --- Import Utils (Dynamic Path Setup) ---
+current_dir = Path(__file__).resolve().parent
+utils_path = current_dir.parent / 'utils'
+sys.path.append(str(utils_path))
 
-# --- Model Definition ---
+try:
+    import data_utils
+    import plot_utils
+except ImportError:
+    print("Error: Could not import data_utils or plot_utils. Check your folder structure.")
+    sys.exit(1)
+
+# ==========================================
+#        CANONICAL MODEL DEFINITION
+# ==========================================
+
 class FKModel(nn.Module):
+    """
+    The Forward Kinematics Network: f(q) -> x
+    """
     def __init__(self, input_dim, output_dim, num_layers, hidden_dim, activation_name):
         super(FKModel, self).__init__()
         layers = []
 
-        # Resolve activation function
-        if activation_name == 'relu':
-            act_fn = nn.ReLU
-        elif activation_name == 'tanh':
-            act_fn = nn.Tanh
-        else:
-            raise ValueError(f"Unknown activation: {activation_name}")
+        # Resolve activation
+        if activation_name == 'relu': act_fn = nn.ReLU
+        elif activation_name == 'tanh': act_fn = nn.Tanh
+        else: raise ValueError(f"Unknown activation: {activation_name}")
 
-        # Input layer
+        # Input
         layers.append(nn.Linear(input_dim, hidden_dim))
         layers.append(act_fn())
 
-        # Hidden layers
+        # Hidden
         for _ in range(num_layers):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             layers.append(act_fn())
 
-        # Output layer
+        # Output (No activation for regression)
         layers.append(nn.Linear(hidden_dim, output_dim))
-
         self.network = nn.Sequential(*layers)
 
     def forward(self, x):
         return self.network(x)
 
-def get_device():
-    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-def parse_columns(df):
+class ScaledFKWrapper(nn.Module):
     """
-    Parses columns to find q and x/y/z.
-    Ignores velocities (dq, dx) as we are learning f(q) = x.
+    Wraps the FK model to handle normalization internally.
+    Input: Real Radians -> Output: Real Meters
     """
-    cols = df.columns.tolist()
+    def __init__(self, raw_model, scalers, device):
+        super(ScaledFKWrapper, self).__init__()
+        self.raw_model = raw_model
+        self.device = device
 
-    # Regex patterns
+        # Extract scalers robustly
+        x_mean = scalers.get('x_mean', scalers.get('X_mean'))
+        x_scale = scalers.get('x_scale', scalers.get('X_scale'))
+        y_mean = scalers.get('y_mean')
+        y_scale = scalers.get('y_scale')
 
-    q_pattern = re.compile(r'^q\d+$')       # q1, q2...
+        self.register_buffer('q_mean', torch.tensor(x_mean, dtype=torch.float32))
+        self.register_buffer('q_scale', torch.tensor(x_scale, dtype=torch.float32))
+        self.register_buffer('pos_mean', torch.tensor(y_mean, dtype=torch.float32))
+        self.register_buffer('pos_scale', torch.tensor(y_scale, dtype=torch.float32))
 
-    # 1. Identify Inputs (q)
-    q_cols = sorted([c for c in cols if q_pattern.match(c)])
+    def forward(self, q_raw):
+        q_norm = (q_raw - self.q_mean) / self.q_scale
+        pos_norm = self.raw_model(q_norm)
+        pos_real = (pos_norm * self.pos_scale) + self.pos_mean
+        return pos_real
 
-    # 2. Identify Outputs (x, y, z)
-    has_z = 'z' in cols
-    if has_z:
-        pos_cols = ['x', 'y', 'z']
-        dim_str = "3D"
-    else:
-        pos_cols = ['x', 'y']
-        dim_str = "2D"
+def load_fk_model(path, device):
+    """
+    Standard way to load the FK model from any script.
+    """
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"FK Model not found at: {path}")
 
-    # Verify columns exist
-    missing_pos = [c for c in pos_cols if c not in cols]
-    if missing_pos:
-        print(f"Error: Missing expected cartesian columns: {missing_pos}")
-        sys.exit(1)
+    # FIX: weights_only=False allows loading numpy arrays (scalers) stored in the checkpoint
+    checkpoint = torch.load(path, map_location=device, weights_only=False)
+    config = checkpoint['config']
 
-    if not q_cols:
-        print("Error: No joint columns (q1, q2...) found.")
-        sys.exit(1)
+    raw_model = FKModel(
+        input_dim=config['input_dim'],
+        output_dim=config['output_dim'],
+        num_layers=config['num_layers'],
+        hidden_dim=config['hidden_dim'],
+        activation_name=config['activation_name']
+    ).to(device)
 
-    print(f"   -> Inputs: {q_cols}")
-    print(f"   -> Outputs: {pos_cols}")
+    raw_model.load_state_dict(checkpoint['model_state_dict'])
+    raw_model.eval()
 
-    return q_cols, pos_cols, dim_str
+    return ScaledFKWrapper(raw_model, checkpoint['scalers'], device)
 
-def load_and_prep_data(filepath):
-    try:
-        df = pd.read_csv(filepath)
-    except FileNotFoundError:
-        print(f"Error: File '{filepath}' not found.")
-        sys.exit(1)
-
-    input_cols, output_cols, dim_str = parse_columns(df)
-
-    X = df[input_cols].values.astype(np.float32)
-    y = df[output_cols].values.astype(np.float32)
-
-    return X, y, dim_str, len(input_cols), input_cols, output_cols
-
-def train_epoch(model, loader, criterion, optimizer, device):
-    model.train()
-    running_loss = 0.0
-    for inputs, targets in loader:
-        inputs, targets = inputs.to(device), targets.to(device)
-        optimizer.zero_grad()
-        outputs = model(inputs)
-        loss = criterion(outputs, targets)
-        loss.backward()
-        optimizer.step()
-        running_loss += loss.item() * inputs.size(0)
-    return running_loss / len(loader.dataset)
-
-def evaluate(model, loader, criterion, device):
-    model.eval()
-    running_loss = 0.0
-    all_preds = []
-    all_targets = []
-
-    with torch.no_grad():
-        for inputs, targets in loader:
-            inputs, targets = inputs.to(device), targets.to(device)
-            outputs = model(inputs)
-            loss = criterion(outputs, targets)
-            running_loss += loss.item() * inputs.size(0)
-
-            all_preds.append(outputs.cpu().numpy())
-            all_targets.append(targets.cpu().numpy())
-
-    total_loss = running_loss / len(loader.dataset)
-
-    all_preds = np.vstack(all_preds)
-    all_targets = np.vstack(all_targets)
-    r2 = r2_score(all_targets, all_preds)
-
-    return total_loss, r2
+# ==========================================
+#            MAIN (GRID SEARCH)
+# ==========================================
 
 def main():
     parser = argparse.ArgumentParser(description="Train Forward Kinematics Model f(q)=x")
@@ -146,24 +119,48 @@ def main():
     parser.add_argument('test_csv', help='Path to testing dataset')
     args = parser.parse_args()
 
+    device = data_utils.get_device()
+    print(f"Using device: {device}")
+
+    # 1. Load Data
     print(f"Loading Train: {args.train_csv}")
-    X_train, y_train, dim_str, num_joints, _, _ = load_and_prep_data(args.train_csv)
+    df_train = pd.read_csv(args.train_csv)
+    q_cols, _, pos_cols, _, dim_str = data_utils.parse_columns(df_train)
+
+    X_train = df_train[q_cols].values.astype(np.float32)
+    y_train = df_train[pos_cols].values.astype(np.float32)
 
     print(f"Loading Test: {args.test_csv}")
-    X_test, y_test, test_dim, test_joints, _, _ = load_and_prep_data(args.test_csv)
-
-    if dim_str != test_dim or num_joints != test_joints:
-        print("Error: Dimension mismatch between train and test.")
+    df_test = pd.read_csv(args.test_csv)
+    q_cols_test, _, pos_cols_test, _, _ = data_utils.parse_columns(df_test)
+    if q_cols != q_cols_test:
+        print("Error: Train/Test dimension mismatch.")
         sys.exit(1)
 
-    device = get_device()
-    print(f"Device: {device}")
+    X_test = df_test[q_cols].values.astype(np.float32)
+    y_test = df_test[pos_cols].values.astype(np.float32)
 
-    # --- Grid Search Config ---
+    # 2. Grid Search Configuration
+    #
+    """
     param_grid = {
         'layers': [3, 4, 5],
+        'hidden_dim': [32, 64, 128],
         'lr': [0.001, 0.005],
-        'activation': ['tanh', 'relu'] # Tanh is often better for smooth kinematics
+        'activation': ['tanh', 'relu'],
+        'epochs': [50, 100],
+        'batch_size': [32, 64],
+        'patience': [10]
+    }
+    """
+    param_grid = {
+        'layers': [3, 5],
+        'hidden_dim': [32, 64],
+        'lr': [0.001],
+        'activation': ['tanh'],
+        'epochs': [50],
+        'batch_size': [32],
+        'patience': [10]
     }
 
     keys, values = zip(*param_grid.items())
@@ -174,10 +171,10 @@ def main():
 
     results = []
 
-    for params in combinations:
+    for idx, params in enumerate(combinations):
+        print(f"\nConfig [{idx+1}/{len(combinations)}]: {params}")
         fold_r2s = []
 
-        # We assume standardization is helpful for NN training
         for train_idx, val_idx in kf.split(X_train):
             X_cv_train, X_cv_val = X_train[train_idx], X_train[val_idx]
             y_cv_train, y_cv_val = y_train[train_idx], y_train[val_idx]
@@ -185,75 +182,95 @@ def main():
             scaler_X = StandardScaler().fit(X_cv_train)
             scaler_y = StandardScaler().fit(y_cv_train)
 
-            X_tr_sc = torch.tensor(scaler_X.transform(X_cv_train)).float()
-            y_tr_sc = torch.tensor(scaler_y.transform(y_cv_train)).float()
-            X_val_sc = torch.tensor(scaler_X.transform(X_cv_val)).float()
-            y_val_sc = torch.tensor(scaler_y.transform(y_cv_val)).float()
+            X_tr_s = scaler_X.transform(X_cv_train)
+            y_tr_s = scaler_y.transform(y_cv_train)
+            X_val_s = scaler_X.transform(X_cv_val)
+            y_val_s = scaler_y.transform(y_cv_val)
 
-            loader_tr = DataLoader(TensorDataset(X_tr_sc, y_tr_sc), batch_size=64, shuffle=True)
-            loader_val = DataLoader(TensorDataset(X_val_sc, y_val_sc), batch_size=64)
+            loader_tr = data_utils.create_loader(X_tr_s, y_tr_s, batch_size=params['batch_size'], shuffle=True)
+            loader_val = data_utils.create_loader(X_val_s, y_val_s, batch_size=params['batch_size'])
 
-            model = FKModel(num_joints, y_train.shape[1], params['layers'], 64, params['activation']).to(device)
+            model = FKModel(
+                input_dim=len(q_cols),
+                output_dim=len(pos_cols),
+                num_layers=params['layers'],
+                hidden_dim=params['hidden_dim'],
+                activation_name=params['activation']
+            ).to(device)
+
             optimizer = optim.Adam(model.parameters(), lr=params['lr'])
             criterion = nn.MSELoss()
+            stopper = data_utils.EarlyStopping(patience=params['patience'])
 
-            for _ in range(30): # Short epochs for grid search
-                train_epoch(model, loader_tr, criterion, optimizer, device)
+            for epoch in range(params['epochs']):
+                data_utils.train_epoch(model, loader_tr, criterion, optimizer, device)
+                val_loss, _ = data_utils.evaluate(model, loader_val, criterion, device)
+                stopper(val_loss)
+                if stopper.early_stop:
+                    break
 
-            _, r2 = evaluate(model, loader_val, criterion, device)
+            _, r2 = data_utils.evaluate(model, loader_val, criterion, device)
             fold_r2s.append(r2)
 
         mean_r2 = np.mean(fold_r2s)
         results.append({**params, 'mean_r2': mean_r2})
-        print(f"Config {params} -> R2: {mean_r2:.5f}")
+        print(f"  -> Mean R2: {mean_r2:.5f}")
 
     best_config = max(results, key=lambda x: x['mean_r2'])
     print(f"\nBest Config: {best_config}")
 
-    # --- Final Training ---
+    # 5. Final Training
     print("\n--- Phase 2: Final Training ---")
 
-    # Final Scalers on full train set
     final_scaler_X = StandardScaler().fit(X_train)
     final_scaler_Y = StandardScaler().fit(y_train)
 
-    X_train_sc = torch.tensor(final_scaler_X.transform(X_train)).float()
-    y_train_sc = torch.tensor(final_scaler_Y.transform(y_train)).float()
-    X_test_sc = torch.tensor(final_scaler_X.transform(X_test)).float()
-    y_test_sc = torch.tensor(final_scaler_Y.transform(y_test)).float()
+    X_train_s = final_scaler_X.transform(X_train)
+    y_train_s = final_scaler_Y.transform(y_train)
+    X_test_s = final_scaler_X.transform(X_test)
+    y_test_s = final_scaler_Y.transform(y_test)
 
-    train_loader = DataLoader(TensorDataset(X_train_sc, y_train_sc), batch_size=32, shuffle=True)
-    test_loader = DataLoader(TensorDataset(X_test_sc, y_test_sc), batch_size=32)
+    train_loader = data_utils.create_loader(X_train_s, y_train_s, batch_size=best_config['batch_size'], shuffle=True)
+    test_loader = data_utils.create_loader(X_test_s, y_test_s, batch_size=best_config['batch_size'])
 
-    model = FKModel(num_joints, y_train.shape[1], best_config['layers'], 64, best_config['activation']).to(device)
+    model = FKModel(
+        input_dim=len(q_cols),
+        output_dim=len(pos_cols),
+        num_layers=best_config['layers'],
+        hidden_dim=best_config['hidden_dim'],
+        activation_name=best_config['activation']
+    ).to(device)
+
     optimizer = optim.Adam(model.parameters(), lr=best_config['lr'])
     criterion = nn.MSELoss()
-    epochs = 50
+    stopper = data_utils.EarlyStopping(patience=best_config['patience'])
 
-    print(f"Training the following model for {epochs} epochs:\n{model}\n")
+    history = {'train_loss': [], 'val_loss': []}
 
-    for epoch in range(epochs):
-        loss = train_epoch(model, train_loader, criterion, optimizer, device)
+    for epoch in range(best_config['epochs']):
+        t_loss = data_utils.train_epoch(model, train_loader, criterion, optimizer, device)
+        v_loss, _ = data_utils.evaluate(model, test_loader, criterion, device)
+
+        history['train_loss'].append(t_loss)
+        history['val_loss'].append(v_loss)
+
+        stopper(v_loss)
+        if stopper.early_stop:
+            print(f"Early stopping at epoch {epoch}")
+            break
+
         if epoch % 10 == 0:
-            print(f"Epoch {epoch}: Loss {loss:.6f}")
+            print(f"Epoch {epoch}: Loss {t_loss:.6f}")
 
-    # Eval
-    model.eval()
-    with torch.no_grad():
-        preds_sc = model(X_test_sc.to(device)).cpu().numpy()
-
-    preds_real = final_scaler_Y.inverse_transform(preds_sc)
-    final_r2 = r2_score(y_test, preds_real)
-    print(f"Final Test R2: {final_r2:.5f}")
     # Save
-    save_path = f"best_fk_model_{dim_str}D_{num_joints}J_DataSet-{args.train_csv}.pth"
+    save_path = f"best_fk_model_{dim_str}D.pth"
     checkpoint = {
         'model_state_dict': model.state_dict(),
         'config': {
-            'input_dim': num_joints,
-            'output_dim': y_train.shape[1],
+            'input_dim': len(q_cols),
+            'output_dim': len(pos_cols),
             'num_layers': best_config['layers'],
-            'hidden_dim': 64,
+            'hidden_dim': best_config['hidden_dim'],
             'activation_name': best_config['activation']
         },
         'scalers': {
@@ -262,7 +279,15 @@ def main():
         }
     }
     torch.save(checkpoint, save_path)
-    print(f"Model and scalers saved to {save_path}")
+    print(f"Saved to {save_path}")
+
+    # Plot
+    plot_utils.plot_learning_curve_with_std(
+        np.array(history['train_loss']), np.zeros_like(history['train_loss']),
+        np.array(history['val_loss']), np.zeros_like(history['val_loss']),
+        filename=f"fk_training_curve_{dim_str}.png",
+        config=best_config
+    )
 
 if __name__ == "__main__":
     main()

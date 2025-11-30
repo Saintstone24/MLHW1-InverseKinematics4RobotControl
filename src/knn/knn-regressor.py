@@ -6,187 +6,206 @@ import pandas as pd
 import sys
 import os
 from pathlib import Path
-
-# --- Matplotlib Backend Fix ---
-# Force 'Agg' backend to prevent "main thread is not in main loop" errors
-# related to Tkinter when saving plots without a display.
-import matplotlib
-matplotlib.use('Agg')
-
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import r2_score, mean_squared_error
 
-# --- Import Setup for Utils ---
-# Using pathlib to robustly find the utils folder (assuming it's a sibling or close relative)
-# Adjust the .parent calls if your directory structure differs (e.g., src/scripts vs src/utils)
-utils_path = Path(__file__).parent.parent / 'utils'
+import matplotlib
+matplotlib.use('Agg')
 
-# If the script is run from a different location, we might need to look relative to CWD or __file__
-# Adding the utils directory to sys.path
+# --- Imports ---
+current_dir = Path(__file__).resolve().parent
+utils_path = current_dir.parent / 'utils'
+fk_path = current_dir.parent / 'forward-kinematics'
 sys.path.append(str(utils_path))
+sys.path.append(str(fk_path))
 
-# Import custom modules
-import data_utils
-import plot_utils
 try:
-    from system_profiler import SystemProfiler
+    import data_utils
+    import plot_utils
+    import train_fk
 except ImportError:
-    print("Warning: system_profiler.py not found in utils. Profiling will be skipped.")
-    # Dummy context manager fallback
-    from contextlib import contextmanager
-    @contextmanager
-    def SystemProfiler(*args, **kwargs):
-        yield None
+    print("Error imports. Check folder structure.")
+    sys.exit(1)
+
+# --- CONFIG ---
+KNN_PARAM_GRID = {
+    'n_neighbors': [3, 5, 7, 10, 15, 20],
+    'weights': ['uniform', 'distance'],
+    'p': [1, 2] # 1=Manhattan, 2=Euclidean
+}
+
+def get_combinations(grid, feature_modes):
+    keys = list(grid.keys()) + ['feature_mode']
+    return [dict(zip(keys, v)) for v in itertools.product(*[grid[k] for k in keys[:-1]], feature_modes)]
 
 def main():
-    parser = argparse.ArgumentParser(description='KNN Predictor with Feature Engineering')
-    parser.add_argument('train_csv', type=str, help='Path to training dataset')
-    parser.add_argument('test_csv', type=str, help='Path to testing dataset')
+    parser = argparse.ArgumentParser(description='KNN Regressor with Physics Validation')
+    parser.add_argument('train_csv')
+    parser.add_argument('test_csv')
+    parser.add_argument('--fk_model', type=str, default=None)
+    parser.add_argument('--jobs', type=int, default=-1)
     args = parser.parse_args()
 
-    # --- Interactive Prompt ---
-    print("\n--- Feature Engineering Configuration ---")
-    print("1. Standard (Inputs: x, q, dx)")
-    print("2. Feature Reduction (Inputs: q, dx -> Drops x)")
-    print("3. Feature Augmentation (Inputs: x, q, sin(q), cos(q), dx)")
+    # 1. Load Data
+    df_train = pd.read_csv(args.train_csv)
+    df_test = pd.read_csv(args.test_csv)
 
-    while True:
-        choice = input("Select mode (1/2/3): ").strip()
-        if choice == '1':
-            mode = 'standard'
-            break
-        elif choice == '2':
-            mode = 'reduction'
-            break
-        elif choice == '3':
-            mode = 'augmentation'
-            break
-        else:
-            print("Invalid selection.")
+    # Parse columns using unified util
+    q_cols, dq_cols, pos_cols, vel_cols, _ = data_utils.parse_columns(df_train)
 
-    print(f"\nMode selected: {mode.upper()}")
+    # 2. Load FK Model (Optional)
+    device = data_utils.get_device()
+    fk_wrapper = None
+    if args.fk_model:
+        print(f"Loading FK Model from: {args.fk_model}")
+        fk_wrapper = train_fk.load_fk_model(args.fk_model, device)
 
-    # Generate prefix for saving files
-    file_prefix = data_utils.get_filename_prefix(args.train_csv, mode)
-    print(f"Output filename prefix: {file_prefix}")
+    # 3. Setup Grid Search
+    # KNN is sensitive to dimensions, so we try reduction vs standard
+    modes = ['standard', 'reduction']
+    combinations = get_combinations(KNN_PARAM_GRID, modes)
 
-    # Define Profiler Outputs
-    profile_plot_name = f"{file_prefix}_resource_profile.png"
+    print(f"Starting Grid Search over {len(combinations)} configs...")
+    kf = KFold(n_splits=3, shuffle=True, random_state=42)
+    results = []
 
-    print("\n--- Starting Learning Process with Profiling ---")
+    y_train_raw = df_train[dq_cols].values.astype(np.float32)
 
-    # Start Profiling
-    with SystemProfiler(plot_output=profile_plot_name, csv_tag=file_prefix, print_report=True):
+    for idx, params in enumerate(combinations):
+        print(f"[{idx+1}/{len(combinations)}] {params}")
+        mode = params['feature_mode']
 
-        # 1. Load & Process Data
-        print(f"\nLoading Train: {args.train_csv}")
-        X_train_raw, y_train_raw, dim_str, feat_names, ref_cols = data_utils.load_and_process_data(
-            args.train_csv, mode, is_train=True
+        # Transform Features
+        X_curr, _ = data_utils.transform_features(df_train, q_cols, pos_cols, vel_cols, mode)
+
+        fold_stats = {'r2': [], 'mse': [], 'cart_mse': []}
+
+        for tr_ix, val_ix in kf.split(X_curr):
+            X_tr, X_val = X_curr[tr_ix], X_curr[val_ix]
+            y_tr, y_val = y_train_raw[tr_ix], y_train_raw[val_ix]
+
+            # KNN requires scaling for distance metrics
+            sc_x, sc_y = StandardScaler(), StandardScaler()
+            X_tr_s = sc_x.fit_transform(X_tr)
+            y_tr_s = sc_y.fit_transform(y_tr)
+            X_val_s = sc_x.transform(X_val)
+
+            # Init & Train KNN
+            # extract knn specific params
+            knn_p = {k: v for k, v in params.items() if k in KNN_PARAM_GRID}
+            model = KNeighborsRegressor(**knn_p, n_jobs=args.jobs)
+            model.fit(X_tr_s, y_tr_s)
+
+            # Predict
+            pred_s = model.predict(X_val_s)
+            pred = sc_y.inverse_transform(pred_s)
+
+            # Metrics
+            fold_stats['r2'].append(r2_score(y_val, pred))
+            fold_stats['mse'].append(mean_squared_error(y_val, pred))
+
+            # Cartesian Check
+            if fk_wrapper:
+                df_val = df_train.iloc[val_ix]
+                q_c = df_val[q_cols].values
+                x_c = df_val[pos_cols].values
+                dx_t = df_val[vel_cols].values
+
+                c_mse, _ = data_utils.compute_cartesian_error(pred, q_c, x_c, dx_t, fk_wrapper, device)
+                fold_stats['cart_mse'].append(c_mse)
+
+        # Aggregate
+        res_entry = {
+            **params,
+            'mean_r2': np.mean(fold_stats['r2']),
+            'mean_mse': np.mean(fold_stats['mse'])
+        }
+        if fk_wrapper:
+            res_entry['mean_cart_mse'] = np.mean(fold_stats['cart_mse'])
+
+        results.append(res_entry)
+
+    # 4. Save & Select Best
+    res_df = data_utils.save_results_csv(results, "knn_grid_search_results.csv")
+    best = res_df.loc[res_df['mean_r2'].idxmax()]
+    print("\n=== Best KNN Configuration ===")
+    print(best)
+
+    # 5. Final Retraining
+    print("\n--- Final Training on Full Dataset ---")
+    best_config = best.to_dict()
+    mode = best_config['feature_mode']
+
+    # Prepare Data
+    X_train_final, _ = data_utils.transform_features(df_train, q_cols, pos_cols, vel_cols, mode)
+    X_test_final, _ = data_utils.transform_features(df_test, q_cols, pos_cols, vel_cols, mode)
+    y_test_raw = df_test[dq_cols].values.astype(np.float32)
+
+    sc_x = StandardScaler().fit(X_train_final)
+    sc_y = StandardScaler().fit(y_train_raw)
+
+    X_tr_s = sc_x.transform(X_train_final)
+    y_tr_s = sc_y.transform(y_train_raw)
+    X_ts_s = sc_x.transform(X_test_final)
+
+    # Train
+    knn_p = {k: v for k, v in best_config.items() if k in KNN_PARAM_GRID}
+    # Clean up numpy types if any
+    if 'n_neighbors' in knn_p: knn_p['n_neighbors'] = int(knn_p['n_neighbors'])
+    if 'p' in knn_p: knn_p['p'] = int(knn_p['p'])
+
+    final_model = KNeighborsRegressor(**knn_p, n_jobs=args.jobs)
+    final_model.fit(X_tr_s, y_tr_s)
+
+    # --- Predict on TRAIN set (Check for overfitting) ---
+    pred_train_s = final_model.predict(X_tr_s)
+    pred_train = sc_y.inverse_transform(pred_train_s)
+
+    r2_train = r2_score(y_train_raw, pred_train)
+    mse_train = mean_squared_error(y_train_raw, pred_train)
+    print(f"Train Metrics -> R2: {r2_train:.4f} | MSE: {mse_train:.6f}")
+
+    # --- Predict on TEST set ---
+    pred_s = final_model.predict(X_ts_s)
+    pred = sc_y.inverse_transform(pred_s)
+
+    # Final Metrics
+    r2 = r2_score(y_test_raw, pred)
+    mse = mean_squared_error(y_test_raw, pred)
+
+    c_mse = 0.0
+    dx_achieved = np.zeros_like(y_test_raw)
+
+    file_prefix = data_utils.get_filename_prefix(args.train_csv, f"{mode}_knn")
+
+    if fk_wrapper:
+        # Train Scatter
+        q_c_tr = df_train[q_cols].values
+        x_c_tr = df_train[pos_cols].values
+        dx_t_tr = df_train[vel_cols].values
+        _, dx_ach_tr = data_utils.compute_cartesian_error(pred_train, q_c_tr, x_c_tr, dx_t_tr, fk_wrapper, device)
+
+        plot_utils.plot_scatter_analysis(
+            pred_train, y_train_raw, dx_ach_tr, dx_t_tr,
+            save_path=f"{file_prefix}_best_TRAIN_scatter.png",
+            config=best_config
         )
 
-        # ref_cols structure is (q_cols, dq_cols, pos_cols, vel_cols)
-        # indices: 0=q, 1=dq, 2=pos, 3=vel
+        # Test Scatter
+        q_c = df_test[q_cols].values
+        x_c = df_test[pos_cols].values
+        dx_t = df_test[vel_cols].values
+        c_mse, dx_achieved = data_utils.compute_cartesian_error(pred, q_c, x_c, dx_t, fk_wrapper, device)
 
-        print(f"Loading Test: {args.test_csv}")
-        X_test_raw, y_test_raw, _, _, _ = data_utils.load_and_process_data(
-            args.test_csv, mode, is_train=False,
-            q_cols_ref=ref_cols[0],     # q columns
-            pos_cols_ref=ref_cols[2],   # pos columns (index 2, not 1)
-            vel_cols_ref=ref_cols[3]    # vel columns (index 3, not 2)
+        plot_utils.plot_scatter_analysis(
+            pred, y_test_raw, dx_achieved, df_test[vel_cols].values,
+            save_path=f"{file_prefix}_best_TEST_scatter.png",
+            config=best_config
         )
 
-        print(f"\nFinal Feature Set ({len(feat_names)}): {feat_names}")
-        print(f"Train Samples: {len(X_train_raw)} | Test Samples: {len(X_test_raw)}")
-
-        # 2. Scaling
-        scaler_X = StandardScaler()
-        scaler_y = StandardScaler()
-
-        X_train = scaler_X.fit_transform(X_train_raw)
-        y_train = scaler_y.fit_transform(y_train_raw)
-        X_test = scaler_X.transform(X_test_raw)
-
-        # 3. Grid Search
-        k_range = range(1, 31)
-        weights = ['uniform', 'distance']
-        kf = KFold(n_splits=5, shuffle=True, random_state=42)
-        results = []
-
-        print("\nStarting Grid Search (5-Fold CV)...")
-
-        for k, weight in itertools.product(k_range, weights):
-            fold_r2 = []
-            fold_mse = []
-
-            knn = KNeighborsRegressor(n_neighbors=k, weights=weight, n_jobs=-1)
-
-            for train_idx, val_idx in kf.split(X_train):
-                X_cv_train, X_cv_val = X_train[train_idx], X_train[val_idx]
-                y_cv_train, y_cv_val = y_train[train_idx], y_train[val_idx]
-
-                knn.fit(X_cv_train, y_cv_train)
-                y_pred = knn.predict(X_cv_val)
-
-                fold_r2.append(r2_score(y_cv_val, y_pred))
-                fold_mse.append(mean_squared_error(y_cv_val, y_pred))
-
-            results.append({
-                'k': k,
-                'weight': weight,
-                'mean_r2': np.mean(fold_r2),
-                'std_r2': np.std(fold_r2),
-                'mean_mse': np.mean(fold_mse),
-                'std_mse': np.std(fold_mse)
-            })
-
-        # 4. Save Results
-        results_csv_name = f"{file_prefix}_knn_grid_search_results.csv"
-        results_df = plot_utils.save_results_csv(results, results_csv_name)
-
-        # Select Best Model
-        best_row = results_df.loc[results_df['mean_r2'].idxmax()]
-        best_k = int(best_row['k'])
-        best_weight = best_row['weight']
-
-        print("-" * 50)
-        print(f"BEST CONFIG: K={best_k}, Weight='{best_weight}'")
-        print(f"CV Mean R2: {best_row['mean_r2']:.4f}")
-        print("-" * 50)
-
-        # 5. Plots
-        plot_utils.plot_grid_search_results(
-            results_df, 'k', 'r2',
-            f"{file_prefix}_knn_cv_performance_r2.png",
-            group_col='weight'
-        )
-        plot_utils.plot_grid_search_results(
-            results_df, 'k', 'mse',
-            f"{file_prefix}_knn_cv_performance_mse.png",
-            group_col='weight'
-        )
-
-        # 6. Final Test
-        print("Retraining best model on FULL Train set...")
-        best_model = KNeighborsRegressor(n_neighbors=best_k, weights=best_weight, n_jobs=-1)
-        best_model.fit(X_train, y_train)
-
-        print("Evaluating on External Test set...")
-        y_test_pred_scaled = best_model.predict(X_test)
-        y_test_pred_real = scaler_y.inverse_transform(y_test_pred_scaled)
-
-        final_r2 = r2_score(y_test_raw, y_test_pred_real)
-        final_mse = mean_squared_error(y_test_raw, y_test_pred_real)
-
-        print(f"FINAL TEST R2:  {final_r2:.4f}")
-        print(f"FINAL TEST MSE: {final_mse:.6f}")
-
-        plot_title = f"KNN {mode.title()} (K={best_k})\nTest R2: {final_r2:.3f}"
-        plot_utils.plot_scatter(
-            y_test_raw, y_test_pred_real, plot_title,
-            f"{file_prefix}_knn_best_test_scatter.png"
-        )
+    print(f"Final Test R2: {r2:.4f} | MSE: {mse:.6f} | CartMSE: {c_mse:.2e}")
 
 if __name__ == "__main__":
     main()
