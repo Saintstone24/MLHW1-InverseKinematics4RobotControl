@@ -182,6 +182,14 @@ def parse_columns(df):
 
     return q_cols, dq_cols, pos_cols, vel_cols, dim_str
 
+def get_robot_config_str(df):
+    """
+    Detects robot config string like '2D_3J' or '3D_6J'.
+    """
+    q_cols, _, _, _, dim_str = parse_columns(df)
+    n_joints = len(q_cols)
+    return f"{dim_str}_{n_joints}J"
+
 def transform_features(df, q_cols, pos_cols, vel_cols, mode):
     features_df = df[q_cols + vel_cols].copy()
     if mode == 'reduction':
@@ -198,11 +206,25 @@ def transform_features(df, q_cols, pos_cols, vel_cols, mode):
     feature_names = features_df.columns.tolist()
     return X, feature_names
 
-def get_filename_prefix(csv_path, mode):
+def get_filename_prefix(csv_path, mode, df=None):
+    """
+    Generates a standardized filename prefix.
+    If df is provided, it appends the robot config (e.g. _3D_6J).
+    """
     base = os.path.splitext(os.path.basename(csv_path))[0]
-    clean_name = re.sub(r'_?train_?', '', base, flags=re.IGNORECASE)
+
+    # Remove common suffixes to keep it clean
+    clean_name = re.sub(r'(_?train_?|_?test_?)', '', base, flags=re.IGNORECASE)
     clean_name = clean_name.strip('_')
-    return f"{clean_name}_{mode}"
+    if not clean_name: clean_name = "dataset"
+
+    prefix = f"{clean_name}_{mode}"
+
+    if df is not None:
+        config_str = get_robot_config_str(df)
+        prefix += f"_{config_str}"
+
+    return prefix
 
 # ==========================================
 # 4. Partitioning & Atomization (MoE)

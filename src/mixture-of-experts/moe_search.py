@@ -191,10 +191,12 @@ def main():
     combinations = get_combinations(MOE_GRID)
     print(f"Starting Grid Search over {len(combinations)} configs...")
 
+    base_prefix = data_utils.get_filename_prefix(args.train_csv, "moe_gs", df=df_train)
+
     results = []
 
     # WRAP GRID SEARCH IN PROFILER
-    with SystemProfiler(interval=0.5, plot_output="moe_gs_profile.png", csv_tag="moe_gs"):
+    with SystemProfiler(..., plot_output=f"{base_prefix}_profile.png", csv_tag=f"{base_prefix}_profile"):
         for i, config in enumerate(combinations):
             print(f"\n[{i+1}/{len(combinations)}] Testing: {config}")
 
@@ -211,7 +213,7 @@ def main():
 
     # Save Results
     if results:
-        res_df = data_utils.save_results_csv(results, "moe_grid_search_results.csv")
+        res_df = data_utils.save_results_csv(results, f"{base_prefix}_results.csv")
 
         # Best Config
         best = res_df.loc[res_df['r2'].idxmax()]

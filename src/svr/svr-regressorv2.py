@@ -26,16 +26,17 @@ try:
     import data_utils
     import plot_utils
     import train_fk
+    from system_profiler import SystemProfiler # New Import
 except ImportError:
-    print("Error imports.")
+    print("Error imports. Check folder structure.")
     sys.exit(1)
 
 # Extended Param Grid
 SVR_PARAM_RANGES = {
     'kernel': ['rbf', 'poly'],
-    'degree': [2, 3], # Only used if kernel='poly'
+    'degree': [4, 5], # Only used if kernel='poly'
     'gamma': ['scale', 'auto'], # 'scale' is generally robust
-    'C': [10.0, 50.0],
+    'C': [10.0],
     'epsilon': [0.01, 0.1]
 }
 
@@ -56,7 +57,7 @@ def main():
     q_cols, dq_cols, pos_cols, vel_cols, _ = data_utils.parse_columns(df_train)
 
     # Mode selection
-    modes = ['standard', 'reduction']
+    modes = ['standard']
 
     combinations = get_param_combinations(SVR_PARAM_RANGES, modes)
 
@@ -88,7 +89,8 @@ def main():
     results = []
     y_train_full = df_train[dq_cols].values.astype(np.float32)
 
-    with SystemProfiler(interval=0.5, plot_output="svr_gs_profile.png", csv_tag="svr_gs"):
+    base_prefix = data_utils.get_filename_prefix(args.train_csv, "svr_gs", df=df_train)
+    with SystemProfiler(interval=0.5, plot_output=f"{base_prefix}_profile.png", csv_tag="svr_gs"):
         for idx, params in enumerate(filtered_combinations):
             print(f"[{idx+1}/{len(filtered_combinations)}] {params}")
             mode = params['feature_mode']
@@ -133,7 +135,7 @@ def main():
             if fk_wrapper: res['mean_cart_mse'] = np.mean(fold_stats['cart_mse'])
             results.append(res)
 
-    res_df = data_utils.save_results_csv(results, "svr_results.csv")
+    res_df = data_utils.save_results_csv(results, f"{base_prefix}_results.csv")
 
     # Best Model Retraining
     best_config = res_df.loc[res_df['mean_r2'].idxmax()].to_dict()
@@ -175,7 +177,7 @@ def main():
         dx_tgt = df_test[vel_cols].values
         c_mse, dx_achieved = data_utils.compute_cartesian_error(pred, q_curr, x_curr, dx_tgt, fk_wrapper, device)
 
-        file_prefix = data_utils.get_filename_prefix(args.train_csv, f"{best_config['feature_mode']}_svr")
+        file_prefix = data_utils.get_filename_prefix(args.train_csv, f"{best_config['feature_mode']}_svr_best", df=df_train)
         plot_utils.plot_scatter_analysis(pred, y_test_raw, dx_achieved, dx_tgt, f"{file_prefix}_best_scatter.png", config=best_config)
 
     print(f"Final R2: {r2:.4f} | MSE: {mse:.6f} | CartMSE: {c_mse:.2e}")

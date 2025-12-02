@@ -47,28 +47,39 @@
 ** Metrics used
 *** R2 Score
 *** Residual Loss
+*** Cartesian Loss
 ** Use of generative AI
+*** Research
+*** Code Generation
 * Research Questions
 ** Effects of feature reduction and feature augmentation
-** Effects of data augmentation through gaussian noise
 ** Effects of data augmentation through learned forward kinematics
+** Effects of redundancy and null space motion
 * Experiments
 ** Learning forward kinematics to augment the data
+*** Methodology and Results
 ** K-Nearest Neighbors (KNN)
 *** Findings
 ** Support Vector Regression (SVR)
 *** Findings
 ** Random Forest Regression
 *** Findings
-** Boosting methods
-*** Findings
 ** Neural Networks
 *** Simple FeedForward Network (FFN)
-*** Deep FFN
+**** Findings
 *** Wide FFN
 *** ResidualNets and DenseNets
-*** Findings
+*** Mixture of Experts with joint space partitioning
+**** Findings
 * Conclusions
 ** Findings
-** Further research
-** Related works
+** Errors in the research process
+*** The importance of research papers
+*** The importance of a structured workflow
+*** The importance of right project scoping
+** Errors in the testing process
+*** About the use of AI for code generation
+*** Familiarizing with the libraries
+** Further experiments
+*** Further splitting for the mixture of experts
+*** Regularization on $dq$ and predicting deviation from minimum norm solution

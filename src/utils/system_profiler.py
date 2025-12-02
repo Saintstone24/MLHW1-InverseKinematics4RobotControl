@@ -145,17 +145,27 @@ class SystemProfiler(ContextDecorator):
             tag = f"_{self.csv_tag}" if self.csv_tag else ""
             filename = f"profiling{tag}_{timestamp}.csv"
 
-            # Simple downsample for CSV if huge? usually keep raw for CSV
+            # Use raw sampling data for CSV
             with open(filename, 'w', newline='') as f:
                 writer = csv.writer(f)
-                header = ["time", "cpu_percent", "ram_mb", "gpu_util", "gpu_mem_mb"]
+                # Updated Header: Added carbon_emissions_kg_total
+                header = ["time", "cpu_percent", "ram_mb", "gpu_util", "gpu_mem_mb", "carbon_emissions_kg_total"]
                 writer.writerow(header)
+
+                # We replicate the final total emission value across all rows or just store it once.
+                # A common pattern is to just put the accumulated value in the last row or a separate metadata file.
+                # Here, for simplicity in a single file, I'll add the *current total* emissions to every row
+                # (which is the final value since we only get it at stop())
+                # Or better: leave it blank for time-series rows and add a summary row at the end?
+                # Let's add the final total to every row for easy parsing without seeking.
+
                 rows = zip(
                     self.samples["time"],
                     self.samples["cpu"],
                     self.samples["ram"],
                     self.samples["gpu_util"],
-                    self.samples["gpu_mem"]
+                    self.samples["gpu_mem"],
+                    [emissions] * len(self.samples["time"]) # Replicate final value
                 )
                 writer.writerows(rows)
             print(f"[Profiler] Data saved to {filename}")

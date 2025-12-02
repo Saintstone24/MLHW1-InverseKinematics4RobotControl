@@ -73,6 +73,7 @@ def main():
 
     y_train_raw = df_train[dq_cols].values.astype(np.float32)
 
+    base_prefix = data_utils.get_filename_prefix(args.train_csv, "knn_gs", df=df_train)
     for idx, params in enumerate(combinations):
         print(f"[{idx+1}/{len(combinations)}] {params}")
         mode = params['feature_mode']
@@ -128,7 +129,7 @@ def main():
         results.append(res_entry)
 
     # 4. Save & Select Best
-    res_df = data_utils.save_results_csv(results, "knn_grid_search_results.csv")
+    res_df = data_utils.save_results_csv(results, f"{base_prefix}_results.csv")
     best = res_df.loc[res_df['mean_r2'].idxmax()]
     print("\n=== Best KNN Configuration ===")
     print(best)
@@ -178,7 +179,7 @@ def main():
     c_mse = 0.0
     dx_achieved = np.zeros_like(y_test_raw)
 
-    file_prefix = data_utils.get_filename_prefix(args.train_csv, f"{mode}_knn")
+    file_prefix = data_utils.get_filename_prefix(args.train_csv, f"{mode}_knn_best", df=df_train)
 
     if fk_wrapper:
         # Train Scatter
@@ -189,7 +190,7 @@ def main():
 
         plot_utils.plot_scatter_analysis(
             pred_train, y_train_raw, dx_ach_tr, dx_t_tr,
-            save_path=f"{file_prefix}_best_TRAIN_scatter.png",
+            save_path=f"{file_prefix}_TRAIN_scatter.png",
             config=best_config
         )
 
@@ -201,7 +202,7 @@ def main():
 
         plot_utils.plot_scatter_analysis(
             pred, y_test_raw, dx_achieved, df_test[vel_cols].values,
-            save_path=f"{file_prefix}_best_TEST_scatter.png",
+            save_path=f"{file_prefix}_TEST_scatter.png",
             config=best_config
         )
 

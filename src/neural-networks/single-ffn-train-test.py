@@ -33,14 +33,14 @@ except ImportError:
 # --- CONFIG ---
 MODEL_CONFIG = {
     'layers': 5,
-    'units': 128,
+    'units': 64,
     'activation': 'tanh',
     'dropout': 0.1,
-    'epochs': 300,
-    'batch_size': 64,
+    'epochs': 100,
+    'batch_size': 32,
     'learning_rate': 0.001,
     'k_folds': 5,
-    'patience': 20,
+    'patience': 15,
     # New Physics Params
     'loss_type': 'mse', # 'mse' or 'mae'
     'lambda_pinn': 0.5  # Weight of physics loss (0.0 to disable)
@@ -138,7 +138,7 @@ def main():
         c = input("Choice: ").strip()
         mode = {'1':'standard','2':'reduction','3':'augmentation'}.get(c, 'standard')
 
-    file_prefix = data_utils.get_filename_prefix(args.train_csv, f"{mode}_single_ffn")
+    file_prefix = data_utils.get_filename_prefix(args.train_csv, f"{mode}_single_ffn", df=df_train)
 
     X_train, _ = data_utils.transform_features(df_train, q_cols, pos_cols, vel_cols, mode)
     y_train = df_train[dq_cols].values.astype(np.float32)

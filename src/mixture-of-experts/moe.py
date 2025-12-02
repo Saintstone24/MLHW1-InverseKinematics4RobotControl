@@ -32,15 +32,15 @@ except ImportError:
 
 # --- Config ---
 MOE_CONFIG = {
-    'epochs': 100,
-    'batch_size': 64,
+    'epochs': 80,
+    'batch_size': 32,
     'learning_rate': 0.001,
-    'layers': 5,
+    'layers': 3,
     'units': 64,
     'activation': 'tanh',
-    'dropout': 0.0,
+    'dropout': 0.1,
     'lambda_pinn': 1.0,
-    'cv_splits': 3,
+    'cv_splits': 5,
     'patience': 10
 }
 
@@ -155,6 +155,7 @@ def main():
     partitions = data_utils.partition_dataset(df_train, q_cols)
     print(f"Found {len(partitions)} partitions.")
 
+    prefix = data_utils.get_filename_prefix(args.train_csv, "moe_final", df=df_train)
     # 4. Fill
     if args.fill > 0:
         print(f"Augmenting to min {args.fill} samples...")
@@ -181,10 +182,10 @@ def main():
         print(f"  -> R2: {stats['r2']:.4f} | CMSE: {stats['cart_mse']:.2e}")
 
     if cv_results:
-        plot_utils.plot_cv_results(cv_results, "moe_cv_results.png")
+        plot_utils.plot_cv_results(cv_results, f"{prefix}_cv_results.png")
         plot_utils.plot_partition_results(
             {m: {'mse': v['mse_mean'], 'r2': v['r2_mean']} for m, v in cv_results.items()},
-            "moe_partition_performance.png"
+            f"{prefix}_partition_performance.png"
         )
 
     # 6. Final Training & Global Eval
@@ -259,15 +260,15 @@ def main():
         g_r2 = r2_score(full_tgt, full_pred)
 
         print(f"Global Test R2: {g_r2:.4f} | MSE: {g_mse:.6f}")
-        plot_utils.plot_global_results(g_mse, g_r2, "moe_global_results.png")
-        plot_utils.plot_scatter_analysis(full_pred, full_tgt, full_dx_ach, full_dx_tgt, "moe_global_scatter.png", config=MOE_CONFIG)
+        plot_utils.plot_global_results(g_mse, g_r2, f"{prefix}_global_results.png")
+        plot_utils.plot_scatter_analysis(full_pred, full_tgt, full_dx_ach, full_dx_tgt, f"{prefix}_global_scatter.png", config=MOE_CONFIG)
 
         # Save unified model
         torch.save({
             'models': {m: mdl.state_dict() for m, mdl in final_models.items()},
             'scalers': final_scalers,
             'config': MOE_CONFIG
-        }, "moe_experts_full.pth")
+        }, f"{prefix}_experts_full.pth")
         print("Saved moe_experts_full.pth")
 
 if __name__ == "__main__":

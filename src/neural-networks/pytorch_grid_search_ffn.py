@@ -16,7 +16,7 @@ from sklearn.metrics import r2_score, mean_squared_error
 import matplotlib
 matplotlib.use('Agg')
 
-# --- Import Utils & FK Model ---
+# --- Imports ---
 current_dir = Path(__file__).resolve().parent
 utils_path = current_dir.parent / 'utils'
 fk_path = current_dir.parent / 'forward-kinematics'
@@ -26,18 +26,19 @@ sys.path.append(str(fk_path))
 try:
     import data_utils
     import plot_utils
-    import train_fk # Importing the FK definitions
+    import train_fk
+    from system_profiler import SystemProfiler # New Import
 except ImportError:
     print("Error imports. Check folder structure.")
     sys.exit(1)
 
 # --- CONFIG ---
 FFN_PARAM_RANGES = {
-    'epochs': [50],
-    'dropout': [0, 0.1],
-    'activation': ['tanh'],
+    'epochs': [100],
+    'dropout': [0],
+    'activation': ['tanh', 'relu'],
     'layers': [3, 5],
-    'units': [64],
+    'units': [32],
     'loss_type': ['mse'],
     'lambda_pinn': [0.0, 1.0, 10.0] # Test with and without Physics
 }
@@ -96,9 +97,10 @@ def main():
     y_train_full = df_train[dq_cols].values.astype(np.float32)
 
     print(f"Total combinations: {len(combinations)}")
+    base_prefix = data_utils.get_filename_prefix(args.train_csv, "ffn_gs", df_train)
 
     # --- Grid Search ---
-    with SystemProfiler(interval=0.5, plot_output="ffn_gs_profile.png", csv_tag="ffn_gs"):
+    with SystemProfiler(interval=0.5, plot_output=f"{base_prefix}_profile.png", csv_tag="ffn_gs"):
         for idx, params in enumerate(combinations):
             print(f"[{idx+1}/{len(combinations)}] {params}")
 
@@ -166,7 +168,7 @@ def main():
             if fk_wrapper: res_entry['mean_cart_mse'] = np.mean(fold_res['cart_mse'])
             results.append(res_entry)
 
-    data_utils.save_results_csv(results, "ffn_grid_search_results.csv")
+    data_utils.save_results_csv(results, f"{base_prefix}_results.csv")
 
     # --- Top 3 Retraining ---
     print("\n=== RETRAINING TOP 3 ===")
@@ -232,15 +234,15 @@ def main():
              c_mse, dx_achieved = data_utils.compute_cartesian_error(preds, q_curr, x_curr, dx_tgt, fk_wrapper, device)
 
         print(f"  Test R2: {r2:.4f} | CartMSE: {c_mse:.2e}")
-
-        plot_filename = f"rank{rank}_{mode}_scatter.png"
+        rank_prefix = f"{base_prefix}_rank{rank}_{mode}"
+        plot_filename = f"{rank_prefix}_scatter.png"
         dx_target = df_test[vel_cols].values
         if fk_wrapper:
             plot_utils.plot_scatter_analysis(preds, y_test_raw, dx_achieved, dx_target, save_path=plot_filename, config=config)
 
         export_data.append({**config, 'test_r2': r2, 'test_mse': mse, 'test_cart_mse': c_mse, 'plot': plot_filename})
 
-    data_utils.save_results_csv(export_data, "top3_summary.csv")
+    data_utils.save_results_csv(export_data, f"{base_prefix}_top3_summary.csv")
 
 if __name__ == "__main__":
     main()

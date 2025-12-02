@@ -1,4 +1,4 @@
-% Created 2025-11-27 Thu 16:43
+% Created 2025-12-02 Tue 11:54
 % Intended LaTeX compiler: pdflatex
 \documentclass[11pt]{article}
 \usepackage[utf8]{inputenc}
@@ -40,83 +40,107 @@
 \setcounter{tocdepth}{2}
 \tableofcontents
 \section{Introduction}
-\label{sec:org316d141}
+\label{sec:org84b3022}
 \subsection{Problem Formulation}
-\label{sec:org48ec92b}
+\label{sec:org2cc9b94}
 \subsection{Key Findings}
-\label{sec:org06af02a}
+\label{sec:org7eb4c51}
 \subsection{Report Structure}
-\label{sec:org9655049}
+\label{sec:org85b3f43}
 \section{References and Acknowledgments}
-\label{sec:org24bc232}
+\label{sec:org538174c}
 \subsection{Machine used for computations}
-\label{sec:org70e97e9}
+\label{sec:orgf7c11e7}
 \subsection{Datasets}
-\label{sec:org78728f2}
+\label{sec:orga1d4d7e}
 \subsection{The profiling class}
-\label{sec:org6a9bbcc}
+\label{sec:org9bdd787}
 \subsection{Library used}
-\label{sec:orgd80ba09}
+\label{sec:orgd971160}
 \subsubsection{Pytorch}
-\label{sec:org25694cf}
+\label{sec:org23fe41a}
 \subsubsection{Scikit Learn}
-\label{sec:orgcbc3713}
+\label{sec:org8d881c8}
 \subsubsection{Mathplotlib}
-\label{sec:org5c1e017}
+\label{sec:org0bd2aa8}
 \subsection{Metrics used}
-\label{sec:org0d4645d}
+\label{sec:org4391d3b}
 \subsubsection{R2 Score}
-\label{sec:org64d6e2f}
+\label{sec:orga02826e}
 \subsubsection{Residual Loss}
-\label{sec:org9bebe19}
-\subsection{Use of generative AI (Acknowledgment)}
-\label{sec:org31c8572}
+\label{sec:org27d55ad}
+\subsubsection{Cartesian Loss}
+\label{sec:orgabe8349}
+\subsection{Use of generative AI}
+\label{sec:org776446f}
+\subsubsection{Research}
+\label{sec:org6bbab3f}
+\subsubsection{Code Generation}
+\label{sec:org64df561}
 \section{Research Questions}
-\label{sec:org0514c51}
+\label{sec:org498cbe2}
 \subsection{Effects of feature reduction and feature augmentation}
-\label{sec:org1fbe2a2}
-\subsection{Effects of data augmentation through gaussian noise}
-\label{sec:org93b53d5}
+\label{sec:org928f1a5}
 \subsection{Effects of data augmentation through learned forward kinematics}
-\label{sec:orga89c46c}
+\label{sec:orgc30f155}
+\subsection{Effects of redundancy and null space motion}
+\label{sec:org5c5b859}
 \section{Experiments}
-\label{sec:org83873e5}
+\label{sec:orgb6047f6}
 \subsection{Learning forward kinematics to augment the data}
-\label{sec:orgb79ee99}
+\label{sec:org5839a46}
+\subsubsection{Methodology and Results}
+\label{sec:org1d5fb05}
 \subsection{K-Nearest Neighbors (KNN)}
-\label{sec:org4dbe8a2}
+\label{sec:org62bd617}
 \subsubsection{Findings}
-\label{sec:org87be374}
+\label{sec:orga65708b}
 \subsection{Support Vector Regression (SVR)}
-\label{sec:org16a7da3}
+\label{sec:orgc6078ae}
 \subsubsection{Findings}
-\label{sec:org30243d5}
+\label{sec:org577ad2b}
 \subsection{Random Forest Regression}
-\label{sec:org02b9f75}
+\label{sec:org0c84b75}
 \subsubsection{Findings}
-\label{sec:orge67dab1}
-\subsection{Boosting methods}
-\label{sec:org9024b9b}
-\subsubsection{Findings}
-\label{sec:org611a6a4}
+\label{sec:org56c35ae}
 \subsection{Neural Networks}
-\label{sec:orgee999c7}
+\label{sec:org4234e50}
 \subsubsection{Simple FeedForward Network (FFN)}
-\label{sec:org0c63084}
-\subsubsection{Deep FFN}
-\label{sec:orgf302bbd}
+\label{sec:orgfd85d74}
+\begin{enumerate}
+\item Findings
+\label{sec:orgeef1dbe}
+\end{enumerate}
 \subsubsection{Wide FFN}
-\label{sec:orge8988a1}
+\label{sec:orgf0834f7}
 \subsubsection{ResidualNets and DenseNets}
-\label{sec:org43004d6}
-\subsubsection{Findings}
-\label{sec:org1a8f680}
+\label{sec:org78f7629}
+\subsubsection{Mixture of Experts with joint space partitioning}
+\label{sec:org93450ce}
+\begin{enumerate}
+\item Findings
+\label{sec:org4cc160e}
+\end{enumerate}
 \section{Conclusions}
-\label{sec:orgfe4608d}
+\label{sec:orgc934ccb}
 \subsection{Findings}
-\label{sec:orgd4de6b0}
-\subsection{Further research}
-\label{sec:orge0776c7}
-\subsection{Related works}
-\label{sec:orgacbef30}
+\label{sec:org6b54352}
+\subsection{Errors in the research process}
+\label{sec:org5e8be21}
+\subsubsection{The importance of research papers}
+\label{sec:orga435e51}
+\subsubsection{The importance of a structured workflow}
+\label{sec:orga1c6201}
+\subsection{Errors in the testing process}
+\label{sec:orgac000fb}
+\subsubsection{About the use of AI for code generation}
+\label{sec:org436fa8d}
+\subsubsection{Familiarizing with the libraries}
+\label{sec:orga4d9f04}
+\subsection{Further experiments}
+\label{sec:org3adcbc0}
+\subsubsection{Further splitting for the mixture of experts}
+\label{sec:org75bdd51}
+\subsubsection{Regularization on \(dq\) and predicting deviation from minimum norm solution}
+\label{sec:org10a907b}
 \end{document}
