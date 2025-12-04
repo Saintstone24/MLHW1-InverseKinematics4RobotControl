@@ -34,11 +34,11 @@ except ImportError:
 
 # --- CONFIG ---
 FFN_PARAM_RANGES = {
-    'epochs': [100],
+    'epochs': [70],
     'dropout': [0],
-    'activation': ['tanh', 'relu'],
+    'activation': ['tanh'],
     'layers': [3, 5],
-    'units': [32],
+    'units': [32, 64],
     'loss_type': ['mse'],
     'lambda_pinn': [0.0, 1.0, 10.0] # Test with and without Physics
 }
@@ -78,11 +78,15 @@ def main():
 
     print("\n--- Feature Selection ---")
     print("1.Standard 2.Reduction 3.Augmentation 4.All")
-    c = input("Choice: ").strip()
-    if c=='1': modes=['standard']
-    elif c=='2': modes=['reduction']
-    elif c=='3': modes=['augmentation']
-    else: modes=['standard', 'reduction', 'augmentation']
+    print("Defaulting to one")
+    #########################################################
+    # c = input("Choice: ").strip()                         #
+    # if c=='1': modes=['standard']                         #
+    # elif c=='2': modes=['reduction']                      #
+    # elif c=='3': modes=['augmentation']                   #
+    # else: modes=['standard', 'reduction', 'augmentation'] #
+    #########################################################
+    modes=['standard']
 
     combinations = get_param_combinations(FFN_PARAM_RANGES, modes)
     kf = KFold(n_splits=3, shuffle=True, random_state=42)
@@ -100,7 +104,7 @@ def main():
     base_prefix = data_utils.get_filename_prefix(args.train_csv, "ffn_gs", df_train)
 
     # --- Grid Search ---
-    with SystemProfiler(interval=0.5, plot_output=f"{base_prefix}_profile.png", csv_tag="ffn_gs"):
+    with SystemProfiler(interval=2.0, plot_output=f"{base_prefix}_profile.png", csv_tag="ffn_gs"):
         for idx, params in enumerate(combinations):
             print(f"[{idx+1}/{len(combinations)}] {params}")
 

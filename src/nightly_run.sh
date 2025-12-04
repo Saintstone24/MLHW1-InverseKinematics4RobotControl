@@ -19,7 +19,7 @@ FK_DIR="./forward-kinematics"
 # Scripts
 SVR_SCRIPT="./svr/svr-regressorv2.py"
 PT_SCRIPT="./neural-networks/pytorch_grid_search_ffn.py"
-MOE_SCRIPT="./mixture-of-experts/moe.py"
+MOE_SCRIPT="./mixture-of-experts/moe_search.py"
 
 # Datasets (Reacher 6)
 R6_TRAIN="$DATA_DIR/reacher6_train_1.csv"
@@ -48,13 +48,13 @@ echo "---------------------------------------------------"
 
 # --- TASK 1: SVR Search on Reacher 6 ---
 echo "[1/5] Running SVR Grid Search on Reacher 6..."
-python3 "$SVR_SCRIPT" "$R6_TRAIN" "$R6_TEST" --fk_model "$FK_MODEL_6" --jobs 10
+# python3 "$SVR_SCRIPT" "$R6_TRAIN" "$R6_TEST" --fk_model "$FK_MODEL_6" --jobs 10
 echo "✓ Task 1 Complete"
 echo "---------------------------------------------------"
 
 # --- TASK 2: PyTorch Search on Reacher 6 ---
 echo "[2/5] Running PyTorch Grid Search on Reacher 6..."
-python3 "$PT_SCRIPT" "$R6_TRAIN" "$R6_TEST" --fk_model "$FK_MODEL_6"
+# python3 "$PT_SCRIPT" "$R6_TRAIN" "$R6_TEST" --fk_model "$FK_MODEL_6"
 echo "✓ Task 2 Complete"
 echo "---------------------------------------------------"
 
@@ -64,24 +64,24 @@ echo "[3/5] Running Mixture of Experts (Training)..."
 
 echo "   > Subtask 3.1: MoE on Reacher 6"
 # Using --fill 500 to ensure robust experts
-python3 "$MOE_SCRIPT" "$R6_TRAIN" "$R6_TEST" "$FK_MODEL_6" --fill 1000
+python3 "$MOE_SCRIPT" "$R6_TRAIN" "$R6_TEST" "$FK_MODEL_6"
 
 echo "   > Subtask 3.2: MoE on Reacher 4"
-python3 "$MOE_SCRIPT" "$R4_TRAIN" "$R4_TEST" "$FK_MODEL_4" --fill 1000
+python3 "$MOE_SCRIPT" "$R4_TRAIN" "$R4_TEST" "$FK_MODEL_4"
 
 echo "✓ Task 3 Complete"
 echo "---------------------------------------------------"
 
 # --- TASK 4: SVR on Reacher 4 ---
 echo "[4/5] Running SVR Grid Search on Reacher 4..."
-python3 "$SVR_SCRIPT" "$R4_TRAIN" "$R4_TEST" --fk_model "$FK_MODEL_4" --jobs 10
+# python3 "$SVR_SCRIPT" "$R4_TRAIN" "$R4_TEST" --fk_model "$FK_MODEL_4" --jobs 10
 echo "✓ Task 4 Complete"
 echo "---------------------------------------------------"
 
 # --- TASK 5: PyTorch Search on Reacher 6 (Again) ---
 # As requested in the prompt. (Did you mean Reacher 4? I'm running R6 as asked).
-echo "[5/5] Running PyTorch Grid Search on Reacher 6 (Repeat Run)..."
-python3 "$PT_SCRIPT" "$R6_TRAIN" "$R6_TEST" --fk_model "$FK_MODEL_6"
+echo "[5/5] Running PyTorch Grid Search on Reacher 4"
+python3 "$PT_SCRIPT" "$R4_TRAIN" "$R4_TEST" --fk_model "$FK_MODEL_4"
 echo "✓ Task 5 Complete"
 echo "---------------------------------------------------"
 

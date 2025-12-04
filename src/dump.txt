@@ -1,0 +1,169 @@
+--- Starting Nightly Run ---
+Checking files...
+All scripts and models found. Starting tasks...
+---------------------------------------------------
+[1/5] Running SVR Grid Search on Reacher 6...
+✓ Task 1 Complete
+---------------------------------------------------
+[2/5] Running PyTorch Grid Search on Reacher 6...
+✓ Task 2 Complete
+---------------------------------------------------
+[3/5] Running Mixture of Experts (Training)...
+   > Subtask 3.1: MoE on Reacher 6
+Loading FK: ./forward-kinematics/best_fk_model_3DD-6J.pth
+Starting Grid Search over 12 configs...
+[Profiler] Started monitoring (Interval: 2.0s)...
+
+[1/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 0.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.2954 | CMSE: 8.78e-04 | Experts: 64
+
+[2/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 0.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.3406 | CMSE: 6.78e-04 | Experts: 4096
+
+[3/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 1.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.2900 | CMSE: 9.09e-04 | Experts: 64
+
+[4/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 1.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.3392 | CMSE: 6.43e-04 | Experts: 4096
+
+[5/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 10.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.2922 | CMSE: 8.44e-04 | Experts: 64
+
+[6/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 10.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.3421 | CMSE: 5.88e-04 | Experts: 4096
+
+[7/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 0.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.3338 | CMSE: 6.78e-04 | Experts: 64
+
+[8/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 0.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4145 | CMSE: 4.33e-04 | Experts: 4096
+
+[9/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 1.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.3327 | CMSE: 6.40e-04 | Experts: 64
+
+[10/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 1.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4163 | CMSE: 4.27e-04 | Experts: 4096
+
+[11/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 10.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.3326 | CMSE: 6.07e-04 | Experts: 64
+
+[12/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 10.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4132 | CMSE: 3.98e-04 | Experts: 4096
+[Profiler] Data saved to profiling_reacher61_moe_gs_3D_6J_profile_03_12_2025_18_29_33.csv
+[Profiler] Plot saved to reacher61_moe_gs_3D_6J_profile.png
+Results saved to: reacher61_moe_gs_3D_6J_results.csv
+
+=== Best MoE Configuration ===
+fill                  2500
+layers                   3
+units                   32
+lambda_pinn            1.0
+partition_mode    quadrant
+epochs                  70
+batch_size             128
+lr                   0.001
+r2                0.416292
+mse                0.00244
+cart_mse          0.000427
+n_experts             4096
+Name: 9, dtype: object
+   > Subtask 3.2: MoE on Reacher 4
+Loading FK: ./forward-kinematics/best_fk_model_3DD-4J.pth
+Starting Grid Search over 12 configs...
+[Profiler] Started monitoring (Interval: 2.0s)...
+
+[1/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 0.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4844 | CMSE: 2.15e-04 | Experts: 16
+
+[2/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 0.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4375 | CMSE: 2.38e-04 | Experts: 256
+
+[3/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 1.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4795 | CMSE: 2.18e-04 | Experts: 16
+
+[4/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 1.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4374 | CMSE: 2.45e-04 | Experts: 256
+
+[5/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 10.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4778 | CMSE: 2.19e-04 | Experts: 16
+
+[6/12] Testing: {'fill': 1000, 'layers': 3, 'units': 32, 'lambda_pinn': 10.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4251 | CMSE: 2.25e-04 | Experts: 256
+
+[7/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 0.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4752 | CMSE: 2.30e-04 | Experts: 16
+
+[8/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 0.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4752 | CMSE: 2.13e-04 | Experts: 256
+
+[9/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 1.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4788 | CMSE: 2.24e-04 | Experts: 16
+
+[10/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 1.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4978 | CMSE: 1.82e-04 | Experts: 256
+
+[11/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 10.0, 'partition_mode': 'sign', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4712 | CMSE: 2.02e-04 | Experts: 16
+
+[12/12] Testing: {'fill': 2500, 'layers': 3, 'units': 32, 'lambda_pinn': 10.0, 'partition_mode': 'quadrant', 'epochs': 70, 'batch_size': 128, 'lr': 0.001}
+  -> R2: 0.4747 | CMSE: 1.95e-04 | Experts: 256
+[Profiler] Data saved to profiling_reacher41_moe_gs_3D_4J_profile_03_12_2025_19_17_22.csv
+[Profiler] Plot saved to reacher41_moe_gs_3D_4J_profile.png
+Results saved to: reacher41_moe_gs_3D_4J_results.csv
+
+=== Best MoE Configuration ===
+fill                  2500
+layers                   3
+units                   32
+lambda_pinn            1.0
+partition_mode    quadrant
+epochs                  70
+batch_size             128
+lr                   0.001
+r2                0.497753
+mse                0.00142
+cart_mse          0.000182
+n_experts              256
+Name: 9, dtype: object
+✓ Task 3 Complete
+---------------------------------------------------
+[4/5] Running SVR Grid Search on Reacher 4...
+✓ Task 4 Complete
+---------------------------------------------------
+[5/5] Running PyTorch Grid Search on Reacher 4
+
+--- Feature Selection ---
+1.Standard 2.Reduction 3.Augmentation 4.All
+Defaulting to one
+Loading FK Model from: ./forward-kinematics/best_fk_model_3DD-4J.pth
+Total combinations: 12
+[Profiler] Started monitoring (Interval: 2.0s)...
+[1/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 3, 'units': 32, 'loss_type': 'mse', 'lambda_pinn': 0.0, 'feature_mode': 'standard'}
+[2/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 3, 'units': 32, 'loss_type': 'mse', 'lambda_pinn': 1.0, 'feature_mode': 'standard'}
+[3/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 3, 'units': 32, 'loss_type': 'mse', 'lambda_pinn': 10.0, 'feature_mode': 'standard'}
+[4/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 3, 'units': 64, 'loss_type': 'mse', 'lambda_pinn': 0.0, 'feature_mode': 'standard'}
+[5/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 3, 'units': 64, 'loss_type': 'mse', 'lambda_pinn': 1.0, 'feature_mode': 'standard'}
+[6/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 3, 'units': 64, 'loss_type': 'mse', 'lambda_pinn': 10.0, 'feature_mode': 'standard'}
+[7/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 5, 'units': 32, 'loss_type': 'mse', 'lambda_pinn': 0.0, 'feature_mode': 'standard'}
+[8/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 5, 'units': 32, 'loss_type': 'mse', 'lambda_pinn': 1.0, 'feature_mode': 'standard'}
+[9/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 5, 'units': 32, 'loss_type': 'mse', 'lambda_pinn': 10.0, 'feature_mode': 'standard'}
+[10/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 5, 'units': 64, 'loss_type': 'mse', 'lambda_pinn': 0.0, 'feature_mode': 'standard'}
+[11/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 5, 'units': 64, 'loss_type': 'mse', 'lambda_pinn': 1.0, 'feature_mode': 'standard'}
+[12/12] {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 5, 'units': 64, 'loss_type': 'mse', 'lambda_pinn': 10.0, 'feature_mode': 'standard'}
+[Profiler] Data saved to profiling_ffn_gs_03_12_2025_19_29_51.csv
+[Profiler] Plot saved to reacher41_ffn_gs_3D_4J_profile.png
+Results saved to: reacher41_ffn_gs_3D_4J_results.csv
+
+=== RETRAINING TOP 3 ===
+Rank 1: {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 5, 'units': 64, 'loss_type': 'mse', 'lambda_pinn': 1.0, 'feature_mode': 'standard', 'mean_r2': 0.6428202589352926, 'mean_mse': 0.0009710072772577405, 'mean_cart_mse': 9.991274483294478e-05}
+  Test R2: 0.6301 | CartMSE: 1.67e-04
+Saved scatter analysis: reacher41_ffn_gs_3D_4J_rank1_standard_scatter.png
+Rank 2: {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 5, 'units': 64, 'loss_type': 'mse', 'lambda_pinn': 0.0, 'feature_mode': 'standard', 'mean_r2': 0.6345498363176981, 'mean_mse': 0.0009932108611489336, 'mean_cart_mse': 9.788727979951813e-05}
+  Test R2: 0.6399 | CartMSE: 1.69e-04
+Saved scatter analysis: reacher41_ffn_gs_3D_4J_rank2_standard_scatter.png
+Rank 3: {'epochs': 70, 'dropout': 0, 'activation': 'tanh', 'layers': 5, 'units': 64, 'loss_type': 'mse', 'lambda_pinn': 10.0, 'feature_mode': 'standard', 'mean_r2': 0.6316695412000021, 'mean_mse': 0.00100079159407566, 'mean_cart_mse': 9.993799429246703e-05}
+  Test R2: 0.6557 | CartMSE: 1.57e-04
+Saved scatter analysis: reacher41_ffn_gs_3D_4J_rank3_standard_scatter.png
+Results saved to: reacher41_ffn_gs_3D_4J_top3_summary.csv
+✓ Task 5 Complete
+---------------------------------------------------

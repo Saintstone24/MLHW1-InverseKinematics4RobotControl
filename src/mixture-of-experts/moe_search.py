@@ -35,12 +35,12 @@ except ImportError:
 # --- GRID SEARCH CONFIG ---
 MOE_GRID = {
     'fill': [1000, 2500],           # Synthetic samples per expert
-    'layers': [3, 5],
-    'units': [64],
+    'layers': [3],
+    'units': [32],
     'lambda_pinn': [0.0, 1.0, 10.0],       # Physics weight
     'partition_mode': ['sign', 'quadrant'], # 'sign' = 2^n, 'quadrant' = 4^n
-    'epochs': [50],
-    'batch_size': [32],
+    'epochs': [70],
+    'batch_size': [128],
     'lr': [0.001]
 }
 
@@ -196,7 +196,7 @@ def main():
     results = []
 
     # WRAP GRID SEARCH IN PROFILER
-    with SystemProfiler(..., plot_output=f"{base_prefix}_profile.png", csv_tag=f"{base_prefix}_profile"):
+    with SystemProfiler(interval=2.0, plot_output=f"{base_prefix}_profile.png", csv_tag=f"{base_prefix}_profile"):
         for i, config in enumerate(combinations):
             print(f"\n[{i+1}/{len(combinations)}] Testing: {config}")
 

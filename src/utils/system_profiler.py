@@ -148,16 +148,8 @@ class SystemProfiler(ContextDecorator):
             # Use raw sampling data for CSV
             with open(filename, 'w', newline='') as f:
                 writer = csv.writer(f)
-                # Updated Header: Added carbon_emissions_kg_total
                 header = ["time", "cpu_percent", "ram_mb", "gpu_util", "gpu_mem_mb", "carbon_emissions_kg_total"]
                 writer.writerow(header)
-
-                # We replicate the final total emission value across all rows or just store it once.
-                # A common pattern is to just put the accumulated value in the last row or a separate metadata file.
-                # Here, for simplicity in a single file, I'll add the *current total* emissions to every row
-                # (which is the final value since we only get it at stop())
-                # Or better: leave it blank for time-series rows and add a summary row at the end?
-                # Let's add the final total to every row for easy parsing without seeking.
 
                 rows = zip(
                     self.samples["time"],
@@ -165,7 +157,7 @@ class SystemProfiler(ContextDecorator):
                     self.samples["ram"],
                     self.samples["gpu_util"],
                     self.samples["gpu_mem"],
-                    [emissions] * len(self.samples["time"]) # Replicate final value
+                    [emissions] * len(self.samples["time"])
                 )
                 writer.writerows(rows)
             print(f"[Profiler] Data saved to {filename}")
@@ -181,14 +173,12 @@ class SystemProfiler(ContextDecorator):
         if not self.samples["time"]:
             return
 
-        # --- Adaptive Sampling Fix ---
-        # If we have too many points, downsample to avoid plotting a solid square
+        # --- Adaptive Sampling ---
         MAX_PLOT_POINTS = 1000
         n_points = len(self.samples["time"])
 
         if n_points > MAX_PLOT_POINTS:
             step = n_points // MAX_PLOT_POINTS
-            # Slice the arrays
             times = self.samples["time"][::step]
             cpu = self.samples["cpu"][::step]
             ram = self.samples["ram"][::step]
@@ -208,7 +198,7 @@ class SystemProfiler(ContextDecorator):
         ax1.plot(times, cpu, label="CPU (%)", color=color_cpu, linewidth=1.5)
         ax1.fill_between(times, cpu, color=color_cpu, alpha=0.1)
 
-        # GPU (on same axis as CPU since both are %)
+        # GPU
         if self.monitor_gpu and max(gpu_u) > 0:
             color_gpu = "#55a868"
             ax1.plot(times, gpu_u, label="GPU (%)", color=color_gpu, linewidth=1.5)
@@ -226,13 +216,24 @@ class SystemProfiler(ContextDecorator):
         ax2.set_ylabel("RAM (MB)", fontsize=10, fontweight='bold', color=color_ram)
         ax2.tick_params(axis='y', labelcolor=color_ram)
 
-        # Combined Legend
+        # --- FIXED LEGEND AND TITLE ---
+        # 1. Get handles
         lines1, labels1 = ax1.get_legend_handles_labels()
         lines2, labels2 = ax2.get_legend_handles_labels()
-        ax1.legend(lines1 + lines2, labels1 + labels2, loc="upper center",
-                   bbox_to_anchor=(0.5, 1.15), ncol=3, frameon=True)
 
-        plt.title("System Resource Profile", fontweight='bold', y=1.1)
+        # 2. Place legend at bottom of top margin
+        # loc='lower center' combined with bbox_to_anchor=(0.5, 1.02)
+        # puts the legend box immediately above the top x-axis line.
+        ax1.legend(lines1 + lines2, labels1 + labels2,
+                   loc="lower center",
+                   bbox_to_anchor=(0.5, 1.02),
+                   ncol=3, frameon=True,
+                   edgecolor='gray')
+
+        # 3. Add Title with Padding
+        # pad=45 ensures the title is pushed high enough to clear the legend
+        ax1.set_title("System Resource Profile", fontweight='bold', pad=45)
+
         plt.tight_layout()
         plt.savefig(filename, dpi=100)
         plt.close()
