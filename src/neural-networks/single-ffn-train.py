@@ -34,16 +34,16 @@ except ImportError:
 MODEL_CONFIG = {
     'layers': 5,
     'units': 64,
-    'activation': 'tanh',
-    'dropout': 0.1,
-    'epochs': 100,
-    'batch_size': 32,
+    'activation': 'relu',
+    'dropout': 0.0,
+    'epochs': 80,
+    'batch_size': 256,
     'learning_rate': 0.001,
     'k_folds': 5,
     'patience': 15,
     # New Physics Params
-    'loss_type': 'mse', # 'mse' or 'mae'
-    'lambda_pinn': 0.5  # Weight of physics loss (0.0 to disable)
+    'loss_type': 'mae', # 'mse' or 'mae'
+    'lambda_pinn': 1.0  # Weight of physics loss (0.0 to disable)
 }
 
 # --- MODEL ---
@@ -109,6 +109,7 @@ def run_cv(X, y, config, device, fk_wrapper, dim_info):
             stopper(v)
             if stopper.early_stop:
                 rem = config['epochs'] - (ep + 1)
+                # Fill up train and validation loss
                 fold_t_loss.extend([t]*rem)
                 fold_v_loss.extend([v]*rem)
                 break

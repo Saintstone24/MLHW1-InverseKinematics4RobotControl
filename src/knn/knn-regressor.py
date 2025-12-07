@@ -7,7 +7,7 @@ import sys
 import os
 from pathlib import Path
 from sklearn.neighbors import KNeighborsRegressor
-from sklearn.model_selection import KFold
+from sklearn.model_selection import KFold, cross_val_predict
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import r2_score, mean_squared_error
 
@@ -68,7 +68,7 @@ def main():
     combinations = get_combinations(KNN_PARAM_GRID, modes)
 
     print(f"Starting Grid Search over {len(combinations)} configs...")
-    kf = KFold(n_splits=3, shuffle=True, random_state=42)
+    kf = KFold(n_splits=5, shuffle=True, random_state=42)
     results = []
 
     y_train_raw = df_train[dq_cols].values.astype(np.float32)
@@ -134,7 +134,7 @@ def main():
     print("\n=== Best KNN Configuration ===")
     print(best)
 
-    # 5. Final Retraining
+    # 5. Final "Retraining"
     print("\n--- Final Training on Full Dataset ---")
     best_config = best.to_dict()
     mode = best_config['feature_mode']
@@ -151,7 +151,7 @@ def main():
     y_tr_s = sc_y.transform(y_train_raw)
     X_ts_s = sc_x.transform(X_test_final)
 
-    # Train
+    # Train (Actual final model for Test set)
     knn_p = {k: v for k, v in best_config.items() if k in KNN_PARAM_GRID}
     # Clean up numpy types if any
     if 'n_neighbors' in knn_p: knn_p['n_neighbors'] = int(knn_p['n_neighbors'])
@@ -160,15 +160,18 @@ def main():
     final_model = KNeighborsRegressor(**knn_p, n_jobs=args.jobs)
     final_model.fit(X_tr_s, y_tr_s)
 
-    # --- Predict on TRAIN set (Check for overfitting) ---
-    pred_train_s = final_model.predict(X_tr_s)
+    # --- Predict on TRAIN set (Modified: Use Cross-Validation) ---
+    print("Generating Cross-Validated predictions for Train Scatter plot...")
+    # This ensures we don't get 'perfect' predictions by matching points to themselves.
+    # We use cv=5 or 3 depending on data size, 5 is standard.
+    pred_train_s = cross_val_predict(final_model, X_tr_s, y_tr_s, cv=5, n_jobs=args.jobs)
     pred_train = sc_y.inverse_transform(pred_train_s)
 
     r2_train = r2_score(y_train_raw, pred_train)
     mse_train = mean_squared_error(y_train_raw, pred_train)
-    print(f"Train Metrics -> R2: {r2_train:.4f} | MSE: {mse_train:.6f}")
+    print(f"Train CV Metrics -> R2: {r2_train:.4f} | MSE: {mse_train:.6f}")
 
-    # --- Predict on TEST set ---
+    # --- Predict on TEST set (Standard) ---
     pred_s = final_model.predict(X_ts_s)
     pred = sc_y.inverse_transform(pred_s)
 
@@ -182,7 +185,7 @@ def main():
     file_prefix = data_utils.get_filename_prefix(args.train_csv, f"{mode}_knn_best", df=df_train)
 
     if fk_wrapper:
-        # Train Scatter
+        # Train Scatter (using CV predictions)
         q_c_tr = df_train[q_cols].values
         x_c_tr = df_train[pos_cols].values
         dx_t_tr = df_train[vel_cols].values
@@ -190,7 +193,7 @@ def main():
 
         plot_utils.plot_scatter_analysis(
             pred_train, y_train_raw, dx_ach_tr, dx_t_tr,
-            save_path=f"{file_prefix}_TRAIN_scatter.png",
+            save_path=f"{file_prefix}_TRAIN_CV_scatter.png",
             config=best_config
         )
 

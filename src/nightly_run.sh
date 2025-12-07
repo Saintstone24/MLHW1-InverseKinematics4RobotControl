@@ -17,8 +17,8 @@ DATA_DIR="./datasets"
 FK_DIR="./forward-kinematics"
 
 # Scripts
-SVR_SCRIPT="./svr/svr-regressorv2.py"
-PT_SCRIPT="./neural-networks/pytorch_grid_search_ffn.py"
+SVR_SCRIPT="./svr/svr-regressor.py"
+PT_SCRIPT="./neural-networks/ffn-grid-search.py"
 MOE_SCRIPT="./mixture-of-experts/moe_search.py"
 
 # Datasets (Reacher 6)
@@ -54,7 +54,7 @@ echo "---------------------------------------------------"
 
 # --- TASK 2: PyTorch Search on Reacher 6 ---
 echo "[2/5] Running PyTorch Grid Search on Reacher 6..."
-# python3 "$PT_SCRIPT" "$R6_TRAIN" "$R6_TEST" --fk_model "$FK_MODEL_6"
+python3 "$PT_SCRIPT" "$R6_TRAIN" "$R6_TEST" --fk_model "$FK_MODEL_6"
 echo "✓ Task 2 Complete"
 echo "---------------------------------------------------"
 
@@ -64,10 +64,10 @@ echo "[3/5] Running Mixture of Experts (Training)..."
 
 echo "   > Subtask 3.1: MoE on Reacher 6"
 # Using --fill 500 to ensure robust experts
-python3 "$MOE_SCRIPT" "$R6_TRAIN" "$R6_TEST" "$FK_MODEL_6"
+# python3 "$MOE_SCRIPT" "$R6_TRAIN" "$R6_TEST" "$FK_MODEL_6"
 
 echo "   > Subtask 3.2: MoE on Reacher 4"
-python3 "$MOE_SCRIPT" "$R4_TRAIN" "$R4_TEST" "$FK_MODEL_4"
+# python3 "$MOE_SCRIPT" "$R4_TRAIN" "$R4_TEST" "$FK_MODEL_4"
 
 echo "✓ Task 3 Complete"
 echo "---------------------------------------------------"
@@ -78,8 +78,7 @@ echo "[4/5] Running SVR Grid Search on Reacher 4..."
 echo "✓ Task 4 Complete"
 echo "---------------------------------------------------"
 
-# --- TASK 5: PyTorch Search on Reacher 6 (Again) ---
-# As requested in the prompt. (Did you mean Reacher 4? I'm running R6 as asked).
+# --- TASK 5: PyTorch Search on Reacher 4 ---
 echo "[5/5] Running PyTorch Grid Search on Reacher 4"
 python3 "$PT_SCRIPT" "$R4_TRAIN" "$R4_TEST" --fk_model "$FK_MODEL_4"
 echo "✓ Task 5 Complete"
@@ -89,7 +88,7 @@ echo "---------------------------------------------------"
 # Organize artifacts automatically at the end
 if [[ -f "./organize_files.sh" ]]; then
     echo "Organizing generated artifacts..."
-    ./organize_artifacts.sh
+    ./organize_files.sh
 fi
 
 echo "========================================="

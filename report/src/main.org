@@ -9,9 +9,12 @@
 # --- LATEX PACKAGES & STYLING ---
 #+LATEX_CLASS: article
 #+LATEX_HEADER: \usepackage[margin=1in]{geometry}
-#+LATEX_HEADER: \usepackage{mathpazo}              % Palatino font
+# #+LATEX_HEADER: \usepackage{mathpazo}              % Palatino font
 #+LATEX_HEADER: \usepackage{hyperref}              % Clickable links for emails
 #+LATEX_HEADER: \usepackage{titlesec}              % Required to force page breaks
+#+LATEX_HEADER: \usepackage{subcaption}
+#+bibliography: bibliography.bib
+#+cite_export: biblatex
 
 # --- NEW PAGE PER SECTION ---
 # This command tells LaTeX to insert a page break before every top-level section
@@ -33,48 +36,459 @@
 
 # --- BEGIN DOCUMENT CONTENT ---
 * Introduction
+\label{sec:intro}
+
 ** Problem Formulation
-** Key Findings
+The problem at hand consisted in learning the inverse kinematics "function", constrained to small displacements of the end effector position and given an initial configuration instead.
+More formally, given $x\in\mathbb{R}^m, q\in\mathbb{R}^n$, the function to learn is
+
+\begin{equation}
+f(\mathbf{x},\mathbf{q},\mathbf{dx}) = \mathbf{dq} \label{eq:targetfunc}
+\end{equation}
+
+This is a well known problem in robotics, more specifically it is a specific, constrained version, of the general differential inverse kinematics problem. If the task space spans only in the position of the end effector - and not on the orientation - we can compute the analytic Jacobian (when possible!) and obtain the following relation [cite:@luca_inverse_nodate; @siciliano_foundations_2025]:
+
+\begin{equation}
+dx = J_x(q)dq \to dq = J_r^-1(q)dx \label{eq:invdiff}
+\end{equation}
+
+Which, however, is not easily solved analytically if not for specific cases where the structure of the robot grants a closed form solution or, in general for those in which the inverse jacobian (whether analytic or geometric) can be obtained. Difficult cases to solve include, for example, redundant robots, with a number of joints strictly greater than the task space dimension. In such cases there surely are areas where the number is solutions are infinite and so are the number of possible joint velocities that can be applied to obtain the desired end effector velocity.
+
+Truth be told, redundant cases are difficult to learn for machine learning models as well. Even though we can hope, for example, that a reasonably crafted neural network will approximate any non linear function (TODO Look for where this is said on the slides), the clear and not so implicit assumption is that what we are trying to learn is in fact a function. In our case, it is clear that such an assumption may not hold.
+
+What follows, then, is my personal attempt at solving this problem.
+
 ** Report Structure
-* References and Acknowledgments
-** Machine used for computations
+
+The rest of the report is structured as follows:
+
+- The next section will introduce the tools used, both hardware and software. The main metrics for evaluating performance are also mentioned, along with a brief description of the use of AI;
+- [[*Research Questions][Section three]] specifies the angle at which the problem was tackled, along with the main questions that I was trying to answer;
+- [[*The tools][Section four]] contains a description of each (main) experiment carried out: more specifically, each subsection deals with one particular model, along with hyperparameter tuning and main findings;
+- [[*Conclusions][Section five]] draws the final conclusions, pointing both at other ways the problem may have been explored and at the mistakes that were made in the pursuit of solving the problem.
+
+
+* The tools
+\label{sec:tools}
+** The hardware
+All computations have been done with a /GeForce 5060 Laptop GPU/ and a Ryzen 7 16 cores 5GHz processor. To be specific, the laptop used is a Lenovo LOQ 15 2025 (/83JG LOQ 15AHP10/), with 32GB of DDR5 memory; the operating system used was Ubuntu 24.04 LTS.
 ** Datasets
-** The profiling class
+As for the datasets, I mainly used the first one of each category. That is, those of form  =reacherX-Y-1= with =X= equal to 3, 4 and 6 and =Y= being =train= or =test=. Another dataset was collected directly from the given simulation in Gazebo/ROS for the planar robot only. Observing the structure of the dataset, it seems like much of the reachable workspace was sampled for the training and test sets.
+
+#+CAPTION: First dataset for the planar robot analysed with respect to the workspace of the robot and the input correlation matrix
+#+NAME:   fig:workspace-reacher31-train
+[[../images/reacher3-train-visualised-1.png]]
+
+All used datasets have been analyzed using =seaborn=[cite:@waskom_seaborn_2021], a Python data visualization library based on =matplotlib=[cite:@hunter_matplotlib_2007].
+
+Taking the planar robot train set as an example (see Fig.\ref{fig:workspace-reacher31-train}), we can see that there's only one small region which was sampled less frequently. From the same figure we can also see that x and q1 are slightly negatively correlated, whereas the rest of the pairs show no correlation.
+
+#+begin_export latex
+\label{fig:2}
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher3-train-visualised-2.png}
+        \label{fig:joint-angles-reacher3-train-1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher3-train-visualised-3.png}
+        \label{fig:joint-velocities-reacher3-train-1}
+    \end{subfigure}
+    \label{fig:reacher3-train-1-comparison}
+\end{figure}
+#+end_export
+
+Looking at the distribution of each joint angle, we see instead that the majority of samples were collected at the positive upper bound of each joint, namely \(\pi\) and 1.8 radians for \(q_1\), \(q_2\) and \(q_3\) respectively. Finally, as for the distribution of \(\mathbf{dq}\), the imbalance that can be seen on Fig.\ref{fig:2}  will also be evident when looking at the scatter plots of each model, which all struggle to recognize zero joint velocity. A similar discussion can be made for the other datasets, for which diagrams are given in the repository folder. All the relevant diagrams are in the =report/images= folder. Some of them are not included in the pdf report to avoid cluttering it with too many images.
+
+** The software
+
+The final iteration of the code structure can be observed in fig.\ref{fig:plantuml-code}. Each module corresponds closely to a folder, which in turn contains both the python script for training and the =.csv= files with results of the code execution in terms of \(R^2\) score and mean squared error, plus other files which contain information about system resources usage, elapsed time of execution and - sometimes - data about the estimated carbon emissions necessary to perform the most demanding routines of the code (usually grid search). The only exceptions to this rule are obviously the =datasets= folder and the =venv= folder which contains all the python files of the virtual environment.
+
+This structure is exactly mimicked in the =diagrams= folder, which contains for each model type all the produced diagrams. A bash script (=organize_files=) is then responsible for clearning and moving as many files as needed. Most of the training has been profiled using a custom profiler class that can be found in the =utils= subdirectory.
+Finally, two other scripts have been used for data visualization: they employ pandas to fetch and analyze the csv and seaborn for visualization. Since they have been developed completely separately of the rest, they are in a =misc= subdirectory outside of =src= and do not appear in fig.\ref{fig:plantuml-code}.
+
+#+CAPTION: Synthetic diagram of the codebase. Made with PlantUML[cite:@roques_plantuml_2025].
+#+NAME:   fig:plantuml-code
+[[../images/code-structure-uml.png]]
+
 ** Library used
-*** Pytorch
-*** Scikit Learn
-*** Mathplotlib
-** Metrics used
-*** R2 Score
-*** Residual Loss
-*** Cartesian Loss
+For the sake of brevity, instead of describing each library I briefly present here the contents of the =requirements.txt= file that I used for building the virtual environment:
+
+- =pandas=, =numpy=, =matplotlib= and =seaborn= are all needed for data management and visualisation
+- =scikit-learn= was used to train /KNN/, /SVR/ and /Random Forests/. At the very end, an implementation of SVR using Rapis cuML[cite:@noauthor_welcome_nodate] was employed due to excessive training time. The installation of Rapis was done outside the =requirements.txt= file following [[https://docs.rapids.ai/install/#selector][their guide]].
+- =psutil=, =codecarbon= and =nvidia-ml-py= are responsible for measuring CPU and RAM usage/performance, codecarbon deals with carbon generation estimation and =nvidia-ml-py= is used to fetch gpu measurements.
+- torch was used for neural networks training. It has been preferred over tensorflow since the latter is incompatible with my GPU.
+
 ** Use of generative AI
-*** Research
 *** Code Generation
+The creation of the first draft of python scripts for model training and testing was aided by generative artificial models, namely Gemini by Google. The contribution of the model was prominent for the first prototypes of codes and functions, while the final training scripts have all been restructured and rewritten manually. More specifically, the structure presented in [[*The software][the software section]] has been thought out without the aid of any artificial intelligence.
+
+*** Research
+Some sources, specifically those that discussed joint space partitioning and physics informed loss, were discovered through the use of Perplexity AI. Compared to code generation models, Perplexity can be more properly defined as a research assistant than a substitute to learning. This, of course, proved beneficial both in the short and in the long run.
+
 * Research Questions
-** Effects of feature reduction and feature augmentation
-** Effects of data augmentation through learned forward kinematics
-** Effects of redundancy and null space motion
+\label{sec:questions}
+
+** Would neural networks really be the best bet for solving the problem?
+Going into the problem, the first question that i wanted to answer was the following: *are neural network models really the best choice for solving this problem*? The question arose from one idea that I had to solve the problem: since in general the number of inverse differential kinematics solutions depends on the starting position and on the one we are trying to reach, how would a model - or a group of them - perform against one single big model that tries to learn and predict the whole target function as a whole? In fact, a local model may be able to model particular nonlinear aspects more accurately. It may also have been the case that an ensemble of simple models could have transformed locally the nonlinear function into a linear one. To answer this question I first made some tests with KNN, then I compared it to SVR as I deemed it one of the most promising non-neural models. Finally, both were compared to a Random Forest Regressor with an encreasing number of estimators. The main source used to learn the usage of this models and to understand how to build and test them is the scikit-learn learn page itself (not considering the course slides).
+
+** Would manipulating the feature space have any positive effect?
+From [cite:@luca_inverse_nodate; @siciliano_foundations_2025], we know that the analytical jacobian matrix is defined as the partial derivative of the direct kinematics vector function with respect to the joint variables \(q\). Using the same notation as in [cite:@luca_inverse_nodate] we have:
+
+\begin{equation}
+r = f_r(q) \tag{direct kinematics}
+\end{equation}
+
+From it, using the chain rule we obtain
+
+\begin{equation}
+dr = \frac{\partial f_r(q)}{\partial q}dq = J_r(q)dq
+\end{equation}
+
+Since our robots all have revolute joints only, the partial derivatives of \(q\) will likely depend on the sines and cosines of each angles. For this reason various models have been tested on an /augmented/ feature space, which consisted in the addition of sines and cosines for each of the joint variables.
+
+Another related idea I had by looking at the data is that, given an initial joint configuration \(\mathbf{q}\), the initial cartesian position \(\mathbf{x}\) is in fact uniquely determined by \(\mathbf{q}\). This means, in a sense, that the information given by \(\mathbf{x}\) must depend entirely on the joint variables values. For this reason, models have also been tested on /reduced/ featue spaces, which are those without the cartesian initial position.
+** Would /physics informed loss/ create better results than a normal MSE based loss?
+Reading through some articles[cite:@weiming_embodied_2023; @dashtbayaz_physics-informed_2024; @lu_neural_2022; @fang_efficient_2022], I've found out that one way to improve performance is to encode a regularization term derived from the physics laws that apply to the environment we are operating in. To replicate what I have read - in simpler terms - I added to the standard MSE loss a physics informed component controlled by \(\lambda_{pinn}\), where /pinn/ stands for /Physics Informed Neural Network/.
+
+Using the same terminology, the complete loss function would then be the following:
+
+\begin{equation}
+L=L_j+\lambda_{pinn}L_p
+\end{equation}
+
+With \(L_j\) being a MSE loss over the joint velocities \(\mathbf{dq}\) and \(L_p\) being the physics informed loss, which I defined as the mean squared error over the given target \(\mathbf{dx}\) and the one reached by the actual inferred \(\mathbf{dq}_{pred}\).
+
+To compute the reached \(\mathbf{dx}_{pred}\), I trained a forward kinematics model to estimate the end-effector position given the joint configuration \(\mathbf{q}\). More details on this model are given in the [[*Learning forward kinematics to augment the data][forward kinematics section]].
+
+
 * Experiments
+\label{sec:experiments}
 ** Learning forward kinematics to augment the data
-*** Methodology and Results
+As anticipated in the [[*Would /physics informed loss/ create better results than a normal MSE based loss?][research section]], I trained a forward kinematics model to compute the end effector position reached from \(\mathbf{q}\) by applying \(\mathbf{dq}_{pred}\). This was easy to train and gave good results from the start. To find the best matches I ran a simple grid search with 3 fold cross validation. The script would then pick the best model and produce a =.pth= file for it; this will be used by all the model that implement the aforementioned physics informed loss.
+
+#+begin_export latex
+\label{fig:fk_pair}
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/scatter_best_2D_3L_tanh_0.001_reacher3}
+        \label{fig:scatter_best_2D_3L_tanh_0.001_reacher3}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/scatter_best_3D_3L_tanh_0.001_reacher6.png}
+        \label{fig:scatter_best_3D_3L_tanh_0.001_reacher6}
+    \end{subfigure}
+    \caption{Scatter plots for the 3R planar robot (left) and the 6R robot (right)}
+    \label{fig:reacher3-train-1-comparison}
+\end{figure}
+#+end_export
+
+Given the good results, we can expect the model to be sufficiently accurate. The model was also used to generate new synthetic data. A data augmenter script was built to generate new data according to the specification given for the assignment. While this script was never actually used for training, I still find interesting to point out at the similarities and differences in the joint velocities and angles distributions that can be seen in the related figure. Having said that, data augmentation has been used in a similar way for training the [[*Mixture Of Experts][mixture of experts]].
+
+#+begin_export latex
+\label{fig:augmentation-comparison}
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/fk_dataset_enhancement_example_q}
+        \label{fig:fk_dataset_enhancement_example_q}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/fk_dataset_enhancement_example_dq.png}
+        \label{fig:fk_dataset_enhancement_example_dq}
+    \end{subfigure}
+    \caption{joint angles and velocities distribution between the augmented dataset and the original reacher3 dataset. The augmented dataset has 500\% more samples than the original one}
+    \label{fig:reacher3-train-1-comparison}
+\end{figure}
+#+end_export
+
 ** K-Nearest Neighbors (KNN)
-*** Findings
+
+#+CAPTION: Grid search result for the reacher 3 train 1 dataset
+#+NAME:   fig:reacher31_knn_gs_2D_3J_results_plot
+[[../images/reacher31_knn_gs_2D_3J_results_plot.png]]
+
+As it can be seen on fig.\ref{fig:reacher31_knn_gs_2D_3J_results_plot}, KNN performed relatively good with an euclidean distance function (\(p=2\), the other one is the manhattan distance), paired with a distance based weight function. The violin plot shows clearly that feature reduction, while being helpful in reducing the total computational and space time for obvious reasons, it always decreases the performance, at least over the parameters that can be seen in the aforementioned figure.
+
+Since KNN performs better when there is more data available, I considered mainly its result over the validation split of the whole train dataset instead of performing the grid search over the train dataset (with five fold cross validation) and a final training on the test set. What I've found out doing that is a general decrease of about \(0.2\) in the \(R^2\) score.
+
+Having said that, the best configuration found - which is the one appearing as the mean plus standard deviation of \(K=10\), has a \(R^2\) score of around 0.594. As we will see, this is not bad for the given dataset.
+
+The results for the first dataset of the reacher four and six are shown below. Similar consideration as the ones made for the reacher three apply to both of the other two problems, with the addition that for the reacher 6 20 may have been a low stopping criteria for the grid search, as the diagrams show. That being said, the difference between 20 and 15 neighbors is sufficiently small to convince me that the improvement would not be exceedingly high.
+
+
+#+BEGIN_EXPORT latex
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{l c c c c c}
+        \hline
+        \textbf{Robot Type} & \textbf{R2 Score} & \textbf{Features} & \textbf{Neighbors} & \textbf{Weights} & \textbf{Distance Type} \\
+        \hline
+        Reacher4 & 0.437448 & standard & 15 & distance & 2 \\
+        Reacher6 & 0.267254 & standard & 20 & distance & 2 \\
+        \hline
+    \end{tabular}
+    \caption{Robot Performance Metrics}
+    \label{tab:robot_scores}
+\end{table}
+#+END_EXPORT
+
+#+begin_export latex
+\label{fig:knn-reacher46-compare}
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher41_knn_gs_3D_4J_results_plot.png}
+        \label{fig:reacher41_knn_gs_3D_4J_results_plot}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher61_knn_gs_3D_6J_results_plot.png}
+        \label{fig:reacher61_knn_gs_3D_6J_results_plot}
+    \end{subfigure}
+    \caption{Grid search results for the reacher 4 (left) and the reacher 6. Manipulating the features does not provide significant improvements both cases}
+    \label{fig:reachers46_compared}
+\end{figure}
+#+end_export
+
+Since KNN does no substantial training, there is no significant data to be shown about its resource usage, which as we already know depends on how distances are computed and how the dataset is stored in memory.
+
 ** Support Vector Regression (SVR)
-*** Findings
+Contrary to my initial guesses, training the SVR =MultiOutputRegressor= proved more time consuming than any other model. This is due to the non-existent support for GPU training by =scikit-learn=, which was already discussed.
+
+#+begin_export latex
+\label{fig:SVR_PROFILES}
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher61_svr_gs_3D_6J_profile.png}
+        \label{fig:reacher61_svr_gs_3D_6J_profile}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher61_svr_gs_3D_6J_profile_gpu.png}
+        \label{fig:reacher61_svr_gs_3D_6J_profile_gpu}
+    \end{subfigure}
+    \caption{System usage profile of the same grid search run over CPU and GPU (with rapis cuML) for the reacher 6 train 1. Mind the time!}
+    \label{fig:svr_profiles_compared}
+\end{figure}
+#+end_export
+
+Talking about model performance, we can see from fig.\ref{fig:reacher31_grid_features_svr_grid_search_results_plot} that SVR performs best when using an RBF kernel. At the time of generating data for the reacher 3, I did not realize that since I am using standard scaling - _for SVR as well as for any other algorithm_ - =gamma=scale= and =gamma=auto= would be the same. Excluding that, we see that \(C=10\) offers slightly more promising results whereas there is no clear difference in using one value over the other for epsilon.
+
+#+CAPTION: Grid search result for the reacher 3 train 1 dataset (SVR)
+#+NAME:   fig:reacher31_grid_features_svr_grid_search_results_plot
+[[../images/reacher31_grid_features_svr_grid_search_results_plot.png]]
+
+As for the feature space modifications, this time we see how the augmented one has a nicer distribution around higher \(R^2\) values with respect to the standard feature space. This encouraged me to keep trying it over the reacher 4 and the reacher 6, obtaining a distribution of results for the augmented case which was significantly less scattered than the standard case. In that case, however, =C= and =epsilon= remained fixed, due to the conclusions I drew on the reacher 3. Given the more computationally demanding task, for SVR the number of splits were reduced to 3
+
+#+begin_export latex
+\label{fig:SVR_REACHER4-6}
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher41_svr_gs_3D_4J_results_plot.png}
+        \label{fig:reacher41_svr_gs_3D_4J_results_plot}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher61_svr_gs_3D_6J_results_plot.png}
+        \label{fig:reacher61_svr_gs_3D_6J_results_plot}
+    \end{subfigure}
+    \caption{Grid search results for the Reacher 4 (dataset 1) and Reacher 6 (dataset 1)}
+    \label{fig:svr_reachers-4-6}
+\end{figure}
+#+end_export
+
+Finally, here is a synthetic table with the results obtained with the best models found with cross validation over the test sets. The =images= folder contains scatter plots for each of the three best models.
+
+#+BEGIN_EXPORT latex
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{l c c c c c c}
+        \hline
+        \textbf{Robot} & \textbf{R2 Score} & \textbf{Features} & \textbf{Kernel} & \textbf{C} & \textbf{Epsilon} & \textbf{Degree} \\
+        \hline
+        Reacher 3 & 0.642 & augmentation & poly & 10.0 & 0.10 & 4 \\
+        Reacher 4 & 0.648 & augmentation & rbf & 10.0 & 0.10 & -- \\
+        Reacher 6 & 0.381 & standard & rbf & 10.0 & 0.10 & -- \\
+        \hline
+    \end{tabular}
+    \caption{SVR Model Configurations and R2 Scores on the final test set}
+    \label{tab:svr_scores}
+\end{table}
+#+END_EXPORT
+
 ** Random Forest Regression
-*** Findings
+Random forest regression is a specific type of ensemble method that utilizes decision trees to create a group of smaller, hopefully more precise regressors for the task at hand.
+
+#+CAPTION: Grid search result for the reacher 3 train 1 dataset (Random Forests)
+#+NAME:   fig:reacher31_rf_gs_2D_3J_results_plot
+[[../images/reacher31_rf_gs_2D_3J_results_plot.png]]
+
+As it can be seen in fig.\ref{fig:reacher31_rf_gs_2D_3J_results_plot}, the search was done over the number of estimators (number of trees), maximum depth of said trees and =min_samples_split= to decide the minimum number of samples for a node to be split up again. No further searching was done over =max_features=, following the information gained from scikit-learn that the default value of =1.0= is empirically found to be a good one[cite:@noauthor_111_nodate].
+
+Looking at the results, we can conclude that:
+
+- The best performing value for =max_depth= is =none=, which allows the tree to grow fully. Similar results are obtained when restraining the size to =20=;
+- No significant improvement can be seen when augmenting the feature space. If anything, we can see a slight decrease in performance: given that random forests are memory hungry and sensitive to dataset size, I would judge the standard feature space to be better or at least as good as the augmented one.
+- Increasing the number of estimators provided slightly better results: having said that, as the scikit-learn pages themselves point out "/The larger the better, but also the longer it will take to compute/"[cite:@noauthor_111_nodate].
+
+Similar results are found for the reacher 4 and reacher 6 robots. Images are again not presented in the report for the sake of keeping the analysis more readable. However, as for the other models seen, all images can be found in the =images= subfolder. Instead, I find it more interesting to show a comparison between the joint error scatter and the cartesian error one, which was computed used the learned forward kinematics. Even though the \(R^2\) score is not high, the cartesian error is quite low.
+
+#+CAPTION: Scatter plots for the reacher 3 dataset 1 (Random Forest)
+#+NAME:   fig:reacher31_standard_rf_best_2D_3J_TEST_scatter
+[[../images/reacher31_standard_rf_best_2D_3J_TEST_scatter.png]]
+
+#+BEGIN_EXPORT latex
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{l c c c c c}
+        \hline
+        \textbf{Robot} & \textbf{R2 Score} & \textbf{Features} & \textbf{Estimators} & \textbf{Max Depth} & \textbf{Min Split} \\
+        \hline
+        Reacher 3 & 0.596674 & standard & 200 & None & 2 \\
+        Reacher 4 & 0.429419 & standard & 200 & None & 2 \\
+        Reacher 6 & 0.224001 & standard & 200 & None & 2 \\
+        \hline
+    \end{tabular}
+    \caption{Random Forest Model Configurations and R2 Scores}
+    \label{tab:rf_scores}
+\end{table}
+#+END_EXPORT
+
+
 ** Neural Networks
-*** Simple FeedForward Network (FFN)
-**** Findings
-*** Wide FFN
-*** ResidualNets and DenseNets
-*** Mixture of Experts with joint space partitioning
-**** Findings
+*** Feedforward Networks
+To find the best neural network model, an extensive grid search was done on the first reacher 3 dataset. Based on the results obtained from that dataset, further reasearch was done over the reacher 4 and reacher 6 dataset. For the sake of brevity, testing on the other pairs of datasets - which has been done for feedforward networks - will sadly not be explored. Obviously, all results can be found in the =images= folder. Since the final results are too interesting to be kept aside, the best configurations on the other datasets will still find their place on the final table we have seen for all other models.
+
+#+CAPTION: Scatter plots for the reacher 3 dataset 1 (Random Forest)
+#+NAME:   fig:reacher31_grid_features_ffn_grid_search_results_plot
+[[../images/reacher31_grid_features_ffn_grid_search_results_plot.png]]
+
+Fig.\ref{fig:reacher31_grid_features_ffn_grid_search_results_plot} shows all the parameters tested for the first dataset of the planar robot. The optimizer used is always ADAM and the learning rate - \(0.001\) if not specified - refers to its implementation in pytorch. The number of folds is always 3 and =batch_size=128= if not specified otherwise.
+
+As we can see:
+1. Both the dropout rate and the choice of \(\lambda_{pinn}\) does not prove significant, as the high scatter indicates that other parameters are responsible for the final performance.
+2. Augmenting the feature space does not yield any significant advantage in performance. For this reason in fact, further testing was done solely on the standard feature space.
+3. Contrary to what I expected from reading papers about similar problems[cite:@weiming_embodied_2023; @fang_efficient_2022; @dashtbayaz_physics-informed_2024; @lu_neural_2022], =relu= proved to be slightly better than =tanh=.
+4. Increasing the number of layers did not provide better results, whereas an higher number of units helped. The former trend can be seen even more clearly on the reacher 4 and reacher 6 grid searches - which were performed over deeper models - whereas the latter really depends on the dataset and the number of features. The best number of units oscillates between 128 and 256 depending on the dataset and the number of joints.
+5. The number of epochs needed was overestimated so the results do not provide any significant information.
+
+What follows is a table with the best configurations trained over the entire train set and tested on the test set once:
+
+#+BEGIN_EXPORT latex
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{l c c c c c c c c}
+        \hline
+        \textbf{Robot} & \textbf{Dataset} & \textbf{R2 Score} & \textbf{Features} & \textbf{Layers} & \textbf{Units} & \textbf{Dropout} & \textbf{Epochs} & \textbf{Lambda} \\
+        \hline
+        Reacher 3 & 1 & 0.7537 & standard & 3 & 128 & 0.1 & 100 & 0.0 \\
+        Reacher 4 & 1 & 0.6445 & standard & 5 & 128 & 0.1 & 100 & 10.0 \\
+        Reacher 6 & 1 & 0.4182 & standard & 5 & 128 & 0.1 & 100 & 0.0 \\
+        \hline
+        Reacher 3 & 2 & 0.7433 & standard & 5 & 256 & 0.0 & 100 & 1.0 \\
+        Reacher 4 & 2 & \textbf{0.8447} & standard & 5 & 256 & 0.0 & 100 & 10.0 \\
+        Reacher 6 & 2 & 0.6841 & standard & 5 & 256 & 0.0 & 100 & 1.0 \\
+        \hline
+    \end{tabular}
+    \caption{FeedForward Network Configurations and R2 Scores on test sets. The activation function is always reLU whereas batch size for the second dataset is 256}
+    \label{tab:ffn_scores}
+\end{table}
+#+END_EXPORT
+
+*** Mixture Of Experts
+
+The final test I ran was, as said before, inspired by literature. What I did was test a set of small neural networks, all assigned to a specific region of the joint space. Each time a prediction has to take place first the neural network to ask about the sample is detected - simply looking at the values of the joint angles - then that model tries to output a prediction. Two main joint space subdivisions have been tried: one called =sign= which splits each joint in two separate partitions based on its sign, the other is called =quadrant= and, as the name suggests, splits the joint space in 4 parts based on the joint limits (to simplify the code quadrant splitting considers the joint limits of joint which are not the first one. While this does not offer precisely square subspaces, it is easier to work with. Moreover, making a smaller partition around the origin may help with prediction as many \(\mathbf{dq}\)) values are distributed at the center. Finally, uneven splitting is also present in the literature so it seemed like a possible solution to try in any case). Even though testing with this model was not validated properly and still at an embryonic stage, I wanted to keep a small section dedicated to it as it seemed an interesting starting point for further experimenting. More on this topic will be discussed lated.
+
+To account for the possibility of having few samples in a partition, the forward kinematics model is used to fill up the partitions up to a specified number of samples. The results of the grid search provide mixed results based on the type of robot we are considering:
+- Sign partitioning seem to provide the best results only on the reacher 3
+- With the other two, the number of experts increases greatly (4096 with quadrant partitioning on reacher 6!). As for reacher 4, quadrant partitioning performs better but has high variability - especially since for this group of training no cross validation was done - so it's hard to conclude that quadrant is effectively better than sign partitioning.
+- In any case, the number of fills positively correlates to the \(R^2\) score.
+
+#+begin_export latex
+\label{fig:moe-search}
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher31_moe_gs_2D_3J_results_plot.png}
+        \label{fig:reacher31_moe_gs_2D_3J_results_plot}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher41_moe_gs_3D_4J_results_plot.png}
+        \label{fig:reacher41_moe_gs_3D_4J_results_plot}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher61_moe_gs_3D_6J_results_plot.png}
+        \label{fig:reacher61_moe_gs_3D_6J_results_plot}
+    \end{subfigure}
+    \caption{Grid search results for all reachers usign a Mixture Of Experts approach. Number of experts and partition mode obviously provide the same information but are both kept to both provide two different graphs for the data and to explicitly show the nubmer of experts increasing as the feature space size increares}
+    \label{fig:svr_reachers-4-6}
+\end{figure}
+#+end_export
+
+Given what we've said, I must conclude that further testing is needed to really provide a well formed and supported statement on this strategy. However, since the feedforward models seemed to be way more promising than this approach, such testing was never done. More on this can be read in the [[*Further splitting for the mixture of experts][conclusion section]].
+
+#+BEGIN_EXPORT latex
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{l c c c c c c c}
+        \hline
+        \textbf{Robot} & \textbf{R2 Score} & \textbf{Partition} & \textbf{Experts} & \textbf{Lambda} & \textbf{Layers} & \textbf{Units} & \textbf{LR} \\
+        \hline
+        Reacher 3 & 0.442014 & sign & 8 & 0.0 & 3 & 32 & 0.001 \\
+        Reacher 4 & 0.497753 & quadrant & 256 & 1.0 & 3 & 32 & 0.001 \\
+        Reacher 6 & 0.416292 & quadrant & 4096 & 1.0 & 3 & 32 & 0.001 \\
+        \hline
+    \end{tabular}
+    \caption{Mixture of Experts Configurations and R2 Scores}
+    \label{tab:moe_scores}
+\end{table}
+#+END_EXPORT
+
 * Conclusions
+\label{sec:conclusions}
+
+In this last section, I will finally answer to the questions I posed at the start. Even though this report is still well over the suggested 10 pages, I still want to dedicate a section to carbon emissions due to training and to errors that were made during the whole process, as well as what could still be done and could have been done to improve the homework. In the hopes that time will be found for these sections as well, here are the findings:
+
 ** Findings
+As it can be seeing by quickly looking at the results tables provided for each model, feedforward neural networks came out as the best models to use. This is, at least, for the planar robot and the reacher 6. In fact, SVR actually performed slightly better than the FFN model on the reacher 4 dataset 1.
+
+To sum up, we can finally answer our initial questions:
+- *Q*: Would neural networks really be the best bet for solving the problem? *A*: Generally, yes. However, the difference with SVR, while being significant in certain cases, is not as big as I initially though it to be.
+- *Q*: Would manipulating the feature space have any positive effect? *A*: Yes, but also it depends. Feature space augmentation proved beneficial to SVR and allowed it to close the gap with FFN models, but this is the only regressor that benefitted significantly from such an operation.
+- *Q*: Would /physics informed loss/ create better results than a normal MSE based loss? *A*: It depends. What I initially expected when adding physics based loss to the neural models I was testing was a surge in performance of \(\approx 0.1\) points in the \(R^2\) score. As we were able to see, that was not actually the case. While \(\lambda_{pinn}\ne 0\) appeared to be the best for some solution, it was not what I expected to see. Whether the found increase is worth the added complexity and computational cost of training a forward kinematics model and running it in parallel to compute the physics based error is not obvious.
+
+** A note on carbon emissions
+Considering the carbon footprint of our actions has always been important, however it surely became much more relevant in the recent years. For this reason, I added a carbon emission tracker to my system profiler (the aforementioned =codecarbon=). For this reason specifically, I think it is interesting to see what was the footprint of the roughly *3 days and 20 hours of profiled training* I counted from all the experiments I was able to keep track of (considering that certain profiles lack this information due to unsolved bugs in the profiler code).
+
+What emerges from the calculations is that *around \(0.9 Kg\) of carbon dioxide emissions have been produced by profiled training* (highlighting /profile/ as this does not take into account all the initial, failed and crashed attemps that were not profiled). If we assume that around the same amount has been produced by other partecipants of the research homework and estimating said number of partecipants to around 70, we get *\(63 Kg\) of total emissions for the project*. Through the converter offered by the United States Environmental Protection Agency (EPA)[cite:@us_epa_greenhouse_2015], we can convert the total emissions to *about 160 miles or 257 kilometers driven by an average gasoline-powered passenger vehicle*. This is slightly lower than the shortest path from Rome to Florence shown by /Google Maps/ (\(274 km\)).
+
+
 ** Errors in the research process
-*** The importance of research papers
 *** The importance of a structured workflow
 *** The importance of right project scoping
 ** Errors in the testing process
@@ -83,3 +497,8 @@
 ** Further experiments
 *** Further splitting for the mixture of experts
 *** Regularization on $dq$ and predicting deviation from minimum norm solution
+*** More experiments with synthetic data and new sampled datasets
+
+* References
+\label{sec:biblio}
+#+print_bibliography:

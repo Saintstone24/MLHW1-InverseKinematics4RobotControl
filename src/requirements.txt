@@ -6,6 +6,4 @@ psutil
 codecarbon
 nvidia-ml-py
 torch
-torchvision
-torchaudio
-catboost
+seaborn

@@ -1,0 +1,198 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nty/global//global/global}
+    \entry{hunter_matplotlib_2007}{article}{}
+      \name{author}{1}{}{%
+        {{hash=a2f53dcc6bb05a06b8ad94176f80fe26}{%
+           family={Hunter},
+           familyi={H\bibinitperiod},
+           given={John\bibnamedelima D.},
+           giveni={J\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \strng{namehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{fullhash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{bibnamehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authorbibnamehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authornamehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authorfullhash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{issn}{1521-9615}
+      \field{journaltitle}{Comput. Sci. Eng.}
+      \field{number}{3}
+      \field{shorttitle}{Matplotlib}
+      \field{title}{Matplotlib: {A} {2D} {Graphics} {Environment}}
+      \field{urlday}{5}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{volume}{9}
+      \field{year}{2007}
+      \field{urldateera}{ce}
+      \field{pages}{90\bibrangedash 95}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1109/MCSE.2007.55
+      \endverb
+      \verb{urlraw}
+      \verb http://ieeexplore.ieee.org/document/4160265/
+      \endverb
+      \verb{url}
+      \verb http://ieeexplore.ieee.org/document/4160265/
+      \endverb
+    \endentry
+    \entry{luca_inverse_nodate}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=16cce6aed1e969020d64df76b20047bd}{%
+           family={Luca},
+           familyi={L\bibinitperiod},
+           given={Alessandro\bibnamedelima De},
+           giveni={A\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{fullhash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{bibnamehash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{authorbibnamehash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{authornamehash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{authorfullhash}{16cce6aed1e969020d64df76b20047bd}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Inverse differential kinematics}
+      \verb{file}
+      \verb PDF:/home/tommaso-pietrosanti/Zotero/storage/9MWSJF9J/Luca - Inverse differential kinematics.pdf:application/pdf
+      \endverb
+    \endentry
+    \entry{siciliano_foundations_2025}{book}{}
+      \name{author}{4}{}{%
+        {{hash=38f7a70abf2d86e432d63826f560ab93}{%
+           family={Siciliano},
+           familyi={S\bibinitperiod},
+           given={Bruno},
+           giveni={B\bibinitperiod}}}%
+        {{hash=ff3e3865edda89166207ec2d8a4c22aa}{%
+           family={Villani},
+           familyi={V\bibinitperiod},
+           given={Luigi},
+           giveni={L\bibinitperiod}}}%
+        {{hash=dcc89269b2eb1155024b2da9fd7c68eb}{%
+           family={Oriolo},
+           familyi={O\bibinitperiod},
+           given={Giuseppe},
+           giveni={G\bibinitperiod}}}%
+        {{hash=819619da696db273155e342cf29a17f7}{%
+           family={De\bibnamedelima Luca},
+           familyi={D\bibinitperiod\bibinitdelim L\bibinitperiod},
+           given={Alessandro},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \list{location}{1}{%
+        {Cham}%
+      }
+      \list{publisher}{1}{%
+        {Springer Nature Switzerland}%
+      }
+      \strng{namehash}{87b7a62a01263043a997b937dfe79845}
+      \strng{fullhash}{7d3c464d34df940bd43a62578f5fd38b}
+      \strng{bibnamehash}{87b7a62a01263043a997b937dfe79845}
+      \strng{authorbibnamehash}{87b7a62a01263043a997b937dfe79845}
+      \strng{authornamehash}{87b7a62a01263043a997b937dfe79845}
+      \strng{authorfullhash}{7d3c464d34df940bd43a62578f5fd38b}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{isbn}{978-3-031-85522-1 978-3-031-85523-8}
+      \field{series}{Advanced {Textbooks} in {Control} and {Signal} {Processing}}
+      \field{title}{Foundations of {Robotics}}
+      \field{urlday}{4}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{year}{2025}
+      \field{urldateera}{ce}
+      \verb{doi}
+      \verb 10.1007/978-3-031-85523-8
+      \endverb
+      \verb{urlraw}
+      \verb https://link.springer.com/10.1007/978-3-031-85523-8
+      \endverb
+      \verb{url}
+      \verb https://link.springer.com/10.1007/978-3-031-85523-8
+      \endverb
+      \keyw{Actuator,Algorithms,Automation,Control,Kinematics,Mobile Robots,Modeling,Motion Planning,Robotics,Robotics Textbook,Sensor,Simulation}
+    \endentry
+    \entry{waskom_seaborn_2021}{article}{}
+      \name{author}{1}{}{%
+        {{hash=9f118467e509f7d2d04cfbdb8d33accf}{%
+           family={Waskom},
+           familyi={W\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{fullhash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{bibnamehash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{authorbibnamehash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{authornamehash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{authorfullhash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{issn}{2475-9066}
+      \field{journaltitle}{JOSS}
+      \field{month}{4}
+      \field{number}{60}
+      \field{shorttitle}{seaborn}
+      \field{title}{seaborn: statistical data visualization}
+      \field{urlday}{5}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{volume}{6}
+      \field{year}{2021}
+      \field{urldateera}{ce}
+      \field{pages}{3021}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.21105/joss.03021
+      \endverb
+      \verb{file}
+      \verb Full Text:/home/tommaso-pietrosanti/Zotero/storage/CUMERA3B/Waskom - 2021 - seaborn statistical data visualization.pdf:application/pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://joss.theoj.org/papers/10.21105/joss.03021
+      \endverb
+      \verb{url}
+      \verb https://joss.theoj.org/papers/10.21105/joss.03021
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

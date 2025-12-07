@@ -216,7 +216,6 @@ class SystemProfiler(ContextDecorator):
         ax2.set_ylabel("RAM (MB)", fontsize=10, fontweight='bold', color=color_ram)
         ax2.tick_params(axis='y', labelcolor=color_ram)
 
-        # --- FIXED LEGEND AND TITLE ---
         # 1. Get handles
         lines1, labels1 = ax1.get_legend_handles_labels()
         lines2, labels2 = ax2.get_legend_handles_labels()

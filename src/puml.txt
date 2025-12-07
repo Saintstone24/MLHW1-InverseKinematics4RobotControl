@@ -1,0 +1,102 @@
+@startuml
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+title Repository Architecture & Data Flow
+
+package "Root Directory" {
+
+    package "src/ (Source Code)" as src {
+
+        package "utils" #White {
+            [data_utils.py] as data_u
+            note bottom of data_u
+              <b>Centralized Data Logic</b>
+              - <i>partition_dataset()</i> (MoE Logic)
+              - <i>compute_cartesian_error()</i> (Physics)
+              - <i>transform_features()</i>
+            end note
+
+            [plot_utils.py] as plot_u
+            note bottom of plot_u
+              <b>Visualization Engine</b>
+              - <i>plot_scatter_analysis()</i>
+              - <i>plot_learning_curve()</i>
+            end note
+
+            [system_profiler.py] as sys_p
+        }
+
+        package "forward-kinematics" #White {
+            [train_fk.py] as train_fk
+            note bottom of train_fk
+              <b>Physics (learned!) Truth (FK)</b>
+              - <i>FKModel</i> (Class)
+              - <i>ScaledFKWrapper</i> (Class)
+              - <i>load_fk_model()</i> (Factory)
+            end note
+        }
+
+        package "Training Modules" {
+            component "moe" {
+                [train_moe.py]
+                [moe_search.py]
+            }
+            component "knn" {
+                [knn-regressor.py]
+            }
+            component "svr" {
+                [svr-regressor.py]
+            }
+            component "random-forests"{
+                [random-forest-regressor.py]
+            }
+            component "neural-networks" {
+                [single-ffn-train.py]
+                [ffn-grid-search.py]
+            }
+        }
+
+        [organize_files.sh] as org_script
+    }
+
+    package "diagrams/ (Artifacts)" as diagrams #LightGray {
+        folder "forward-kinematics " as fk_out
+        folder "moe " as moe_out
+        folder "knn " as knn_out
+        folder "svr " as svr_out
+        folder "neural-networks " as fnn_out
+        folder "random-forests" as rf_out
+
+        note bottom of diagrams
+           <b>Symmetric Output Structure</b>
+           The 'organize_files.sh' script
+           mirrors the src structure here to
+           store generated PNGs and CSVs.
+        end note
+    }
+}
+
+' --- Relationships (Logic Flow) ---
+' Training modules depend on the FK Model for validation
+train_fk <.. "moe" : Imports\nFK Definition
+train_fk <.. "knn"
+train_fk <.. "svr"
+train_fk <.. "neural-networks"
+train_fk <.. "random-forests"
+
+' Training modules depend on Utils
+data_u <.. "Training Modules" : Imports Data logic
+plot_u <.. "Training Modules" : Imports Plot logic
+
+' --- Artifact Flow ---
+' The script organizes files into the diagrams folder
+org_script ..> diagrams : Moves files to\nmatching folders
+
+' Visual mapping of output flow
+"moe" -[hidden]-> moe_out
+"knn" -[hidden]-> knn_out
+"svr" -[hidden]-> svr_out
+
+@enduml

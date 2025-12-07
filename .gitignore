@@ -7,3 +7,5 @@ tmp/
 build
 htmlcov
 venv
+misc/
+misc

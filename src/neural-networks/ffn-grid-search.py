@@ -27,20 +27,21 @@ try:
     import data_utils
     import plot_utils
     import train_fk
-    from system_profiler import SystemProfiler # New Import
+    from system_profiler import SystemProfiler
 except ImportError:
     print("Error imports. Check folder structure.")
     sys.exit(1)
 
 # --- CONFIG ---
 FFN_PARAM_RANGES = {
-    'epochs': [70],
-    'dropout': [0],
-    'activation': ['tanh'],
-    'layers': [3, 5],
-    'units': [32, 64],
-    'loss_type': ['mse'],
-    'lambda_pinn': [0.0, 1.0, 10.0] # Test with and without Physics
+    'epochs': [100],
+    'dropout': [0, 0.1],
+    'activation': ['relu'],
+    'layers': [5, 8, 12],
+    'units': [64, 128, 256],
+    'loss_type': ['mse', 'mae'],
+    'lambda_pinn': [0.0, 1.0, 10.0], # Test with and without Physics
+    'batch size' : [256]
 }
 
 # --- MODEL ---
@@ -122,16 +123,15 @@ def main():
                 X_tr, X_val = X_curr[tr_ix], X_curr[val_ix]
                 y_tr, y_val = y_train_full[tr_ix], y_train_full[val_ix]
 
+                # Scaling
                 sc_x, sc_y = StandardScaler(), StandardScaler()
                 X_tr_s = sc_x.fit_transform(X_tr)
                 y_tr_s = sc_y.fit_transform(y_tr)
                 X_val_s = sc_x.transform(X_val)
-                y_val_s_raw = y_val # keep raw for metrics, use transform for training if loss expects it?
-                # Usually we train on scaled y.
                 y_val_s = sc_y.transform(y_val)
 
-                loader_tr = data_utils.create_loader(X_tr_s, y_tr_s, batch_size=32, shuffle=True)
-                loader_val = data_utils.create_loader(X_val_s, y_val_s, batch_size=32)
+                loader_tr = data_utils.create_loader(X_tr_s, y_tr_s, batch_size=params['batch size'], shuffle=True)
+                loader_val = data_utils.create_loader(X_val_s, y_val_s, batch_size=params['batch size'])
 
                 model = FFN(X_tr_s.shape[1], y_tr_s.shape[1], params['layers'], params['units'], params['activation'], params['dropout']).to(device)
                 optimizer = optim.Adam(model.parameters(), lr=0.001)
@@ -154,6 +154,8 @@ def main():
                 model.eval()
                 with torch.no_grad():
                     pred_s = model(torch.tensor(X_val_s, dtype=torch.float32).to(device)).cpu().numpy()
+
+                # Invert scaling
                 pred = sc_y.inverse_transform(pred_s)
 
                 fold_res['r2'].append(r2_score(y_val, pred))
@@ -203,7 +205,7 @@ def main():
         y_tr_s = sc_y.transform(y_train_raw)
         X_ts_s = sc_x.transform(X_test_raw)
 
-        loader_full = data_utils.create_loader(X_tr_s, y_tr_s, batch_size=32, shuffle=True)
+        loader_full = data_utils.create_loader(X_tr_s, y_tr_s, batch_size=params['batch size'], shuffle=True)
 
         model = FFN(X_tr_s.shape[1], y_tr_s.shape[1], int(config['layers']), int(config['units']), config['activation'], config['dropout']).to(device)
         optimizer = optim.Adam(model.parameters(), lr=0.001)

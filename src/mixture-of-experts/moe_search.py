@@ -40,7 +40,7 @@ MOE_GRID = {
     'lambda_pinn': [0.0, 1.0, 10.0],       # Physics weight
     'partition_mode': ['sign', 'quadrant'], # 'sign' = 2^n, 'quadrant' = 4^n
     'epochs': [70],
-    'batch_size': [128],
+    'batch_size': [256],
     'lr': [0.001]
 }
 

@@ -1,0 +1,161 @@
+#+TITLE: Inverse Kinematics for Robot Control through machine learning algorithms
+#+SUBTITLE: A research homework for Machine Learning (a.y. 2025/26)
+#+DATE: \today
+
+# --- OPTION SETTINGS ---
+# Disable the default Org title generation so we can customize the title page manually
+#+OPTIONS: title:nil toc:nil
+
+# --- LATEX PACKAGES & STYLING ---
+#+LATEX_CLASS: article
+#+LATEX_HEADER: \usepackage[margin=1in]{geometry}
+# #+LATEX_HEADER: \usepackage{mathpazo}              % Palatino font
+#+LATEX_HEADER: \usepackage{hyperref}              % Clickable links for emails
+#+LATEX_HEADER: \usepackage{titlesec}              % Required to force page breaks
+#+LATEX_HEADER: \usepackage{subcaption}
+#+bibliography: bibliography.bib
+#+cite_export: biblatex
+
+# --- NEW PAGE PER SECTION ---
+# This command tells LaTeX to insert a page break before every top-level section
+#+LATEX_HEADER: \newcommand{\sectionbreak}{\clearpage}
+
+# --- AUTHOR, AFFILIATION & EMAILS ---
+# 1. We define the author HERE (in the body), ensuring Org doesn't overwrite it.
+# 2. We trigger the title page (\maketitle).
+# 3. We hide the page number (\thispagestyle{empty}).
+# 4. We force a page break (\clearpage).
+
+#+LATEX: \author{\textbf{Pietorsanti Tommaso} \\ Sapienza University of Rome \\ \texttt{\href{mailto:pietrosanti.1994391@studenti.uniroma1.it}{pietrosanti.1994391@studenti.uniroma1.it}} \\ \texttt{\href{mailto:saintstone.t@gmail.com}{saintstone.t@gmail.com}}}
+#+LATEX: \maketitle
+#+LATEX: \thispagestyle{empty}
+#+LATEX: \clearpage
+
+# Table of Contents
+#+TOC: headlines 2
+
+# --- BEGIN DOCUMENT CONTENT ---
+* Introduction
+\label{sec:intro}
+
+** Problem Formulation
+The problem at hand consisted in learning the inverse kinematics "function", constrained to small displacements of the end effector position and given an initial configuration instead.
+More formally, given $x\in\mathbb{R}^m, q\in\mathbb{R}^n$, the function to learn is
+
+\begin{equation}
+f(\mathbf{x},\mathbf{q},\mathbf{dx}) = \mathbf{dq} \label{eq:targetfunc}
+\end{equation}
+
+This is a well known problem in robotics, more specifically it is a specific, constrained version, of the general differential inverse kinematics problem. If the task space spans only in the position of the end effector - and not on the orientation - we can compute the analytic Jacobian (when possible!) and obtain the following relation [cite:@luca_inverse_nodate; @siciliano_foundations_2025]:
+
+\begin{equation}
+dx = J_x(q)dq \to dq = J_r^-1(q)dx \label{eq:invdiff}
+\end{equation}
+
+Which, however, is not easily solved analytically if not for specific cases where the structure of the robot grants a closed form solution or, in general for those in which the inverse jacobian (whether analytic or geometric) can be obtained. Difficult cases to solve include, for example, redundant robots, with a number of joints strictly greater than the task space dimension. In such cases there surely are areas where the number is solutions are infinite and so are the number of possible joint velocities that can be applied to obtain the desired end effector velocity.
+
+Truth be told, redundant cases are difficult to learn for machine learning models as well. Even though we can hope, for example, that a reasonably crafted neural network will approximate any non linear function (TODO Look for where this is said on the slides), the clear and not so implicit assumption is that what we are trying to learn is in fact a function. In our case, it is clear that such an assumption may not hold.
+
+What follows, then, is my personal attempt at solving this problem.
+
+** Report Structure
+
+The rest of the report is structured as follows:
+
+- The next section will introduce the tools used, both hardware and software. The main metrics for evaluating performance are also mentioned, along with a brief description of the use of AI;
+- [[*Research Questions][Section three]] specifies the angle at which the problem was tackled, along with the main questions that I was trying to answer;
+- [[*The tools][Section four]] contains a description of each (main) experiment carried out: more specifically, each subsection deals with one particular model, along with hyperparameter tuning and main findings;
+- [[*Conclusions][Section five]] draws the final conclusions, pointing both at other ways the problem may have been explored and at the mistakes that were made in the pursuit of solving the problem.
+
+
+* The tools
+\label{sec:tools}
+** The hardware
+All computations have been done with a /GeForce 5060 Laptop GPU/ and a Ryzen 7 16 cores 5GHz processor. To be specific, the laptop used is a Lenovo LOQ 15 2025 (/83JG LOQ 15AHP10/), with 32GB of DDR5 memory; the operating system used was Ubuntu 24.04 LTS.
+** Datasets
+As for the datasets, I mainly used the first one of each category. That is, those of form  =reacherX-Y-1= with =X= equal to 3, 4 and 6 and =Y= being =train= or =test=. Another dataset was collected directly from the given simulation in Gazebo/ROS for the planar robot only. Observing the structure of the dataset, it seems like much of the reachable workspace was sampled for the training and test sets.
+
+#+CAPTION: First dataset for the planar robot analysed with respect to the workspace of the robot and the input correlation matrix
+#+NAME:   fig:workspace-reacher31-train
+[[../images/reacher3-train-visualised-1.png]]
+
+All used datasets have been analyzed using =seaborn=[cite:@waskom_seaborn_2021], a Python data visualization library based on =matplotlib=[cite:@hunter_matplotlib_2007].
+
+Taking the planar robot train set as an example (see Fig.\ref{fig:workspace-reacher31-train}), we can see that there's only one small region which was sampled less frequently. From the same figure we can also see that x and q1 are slightly negatively correlated, whereas the rest of the pairs show no correlation.
+
+#+begin_export latex
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher3-train-visualised-2.png}
+        \label{fig:joint-angles-reacher3-train-1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../images/reacher3-train-visualised-3.png}
+        \label{fig:joint-velocities-reacher3-train-1}
+    \end{subfigure}
+    \label{fig:reacher3-train-1-comparison}
+\end{figure}
+#+end_export
+
+Looking at the distribution of each joint angle, we see instead that the majority of samples were collected at the positive upper bound of each joint, namely \(\pi\) and 1.8 radians for \(q_1\), \(q_2\) and \(q_3\) respectively. When training different models for each partition of the joint space (see [[*Mixture Of Experts][Mixture of Experts]]), this will have significant effects on the R2 scores obtained (TODO fact check this looking at the moe results). Finally, as for the distribution of all dqs, the imbalance that can be seen on Fig TODO will also be evident when looking at the scatter plots of each model, which all struggle at recognising zero joint velocity (more on sect TODO). A similar discussion can be made for the other datasets, for which diagrams are given in the repository folder.
+** The profiling class
+** Library used
+*** Pytorch
+*** Scikit Learn
+*** Mathplotlib
+** Metrics used
+*** R2 Score
+*** Residual Loss
+*** Cartesian Loss
+** Use of generative AI
+*** Research
+*** Code Generation
+USE OF AI
+
+The creation of the first draft of python scripts for model training and testing was aided by generative artificial models, namely Gemini by Google. The contribution of the model was prominent for the first prototypes of codes and functions, while the final scripts have all been restructured and rewritten manually; while this has undoubtedly allowed me to test ideas quickly, it ultimately slowed the research process as a whole and caused various mistakes which will be discussed in sect TODO
+
+Some sources, specifically those that discussed joint space partitioning and physics informed loss, were discovered through the use of Perplexity AI. Compared to code generation models, Perplexity can be more properly defined as a research assistant than a substitute to the subject per se. This, of course,
+* Research Questions
+\label{sec:questions}
+** Effects of feature reduction and feature augmentation
+** Effects of data augmentation through learned forward kinematics
+** Effects of redundancy and null space motion
+* Experiments
+\label{sec:experiments}
+** Learning forward kinematics to augment the data
+*** Methodology and Results
+** K-Nearest Neighbors (KNN)
+*** Findings
+** Support Vector Regression (SVR)
+*** Findings
+** Random Forest Regression
+*** Findings
+** Neural Networks
+*** Simple FeedForward Network (FFN)
+**** Findings
+*** Wide FFN
+*** ResidualNets and DenseNets
+*** Mixture of Experts with joint space partitioning
+**** Findings
+** Mixture Of Experts
+
+* Conclusions
+\label{sec:conclusions}
+** Findings
+** Errors in the research process
+*** The importance of research papers
+*** The importance of a structured workflow
+*** The importance of right project scoping
+** Errors in the testing process
+*** About the use of AI for code generation
+*** Familiarizing with the libraries
+** Further experiments
+*** Further splitting for the mixture of experts
+*** Regularization on $dq$ and predicting deviation from minimum norm solution
+* References
+\label{sec:biblio}
+#+print_bibliography:

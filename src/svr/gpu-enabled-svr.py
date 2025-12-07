@@ -18,11 +18,11 @@ matplotlib.use('Agg')
 try:
     import cuml
     from cuml.svm import SVR as GPU_SVR
-    print(f"✅ RAPIDS cuML detected. Using GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'Unknown'}")
+    print(f"RAPIDS cuML detected. Using GPU: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'Unknown'}")
     USING_GPU = True
 except ImportError:
     from sklearn.svm import SVR as CPU_SVR
-    print("⚠️  RAPIDS cuML not found. Falling back to CPU scikit-learn.")
+    print("RAPIDS cuML not found. Falling back to CPU scikit-learn.")
     USING_GPU = False
 
 # --- Imports ---
@@ -44,9 +44,9 @@ except ImportError:
 # Extended Param Grid
 SVR_PARAM_RANGES = {
     'kernel': ['rbf', 'poly'],
-    'degree': [3], # Only used if kernel='poly'
-    'gamma': ['scale', 'auto'],
-    'C': [1, 10.0],
+    'degree': [3, 4, 5], # Only used if kernel='poly'
+    'gamma': ['auto'],
+    'C': [10.0],
     'epsilon': [0.1]
 }
 
@@ -56,7 +56,7 @@ def get_param_combinations(base_grid, feature_modes):
 
 def get_svr_model(params, n_jobs_arg):
     """
-    Factory to return the appropriate SVR wrapped in MultiOutputRegressor.
+    Factory method to return the appropriate SVR wrapped in MultiOutputRegressor.
     Handles the difference between CPU (parallel) and GPU (sequential) execution.
     """
     # Clean params
@@ -90,7 +90,7 @@ def main():
     df_test = pd.read_csv(args.test_csv)
     q_cols, dq_cols, pos_cols, vel_cols, _ = data_utils.parse_columns(df_train)
 
-    modes = ['standard']
+    modes = ['standard', 'augmentation']
     combinations = get_param_combinations(SVR_PARAM_RANGES, modes)
 
     # Filter combinations
@@ -107,9 +107,9 @@ def main():
 
     print(f"Testing {len(filtered_combinations)} SVR configs (filtered from {len(combinations)})...")
     if USING_GPU:
-        print("🚀 Acceleration Enabled: Training on NVIDIA GPU.")
+        print("Acceleration Enabled: Training on NVIDIA GPU.")
     else:
-        print("🐌 Acceleration Disabled: Training on CPU.")
+        print("Acceleration Disabled: Training on CPU.")
 
     kf = KFold(n_splits=3, shuffle=True, random_state=42)
     device = data_utils.get_device()

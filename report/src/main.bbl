@@ -1,0 +1,560 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nty/global//global/global}
+    \entry{noauthor_111_nodate}{misc}{}
+      \list{language}{1}{%
+        {en}%
+      }
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labeltitlesource}{shorttitle}
+      \field{abstract}{Ensemble methods combine the predictions of several base estimators built with a given learning algorithm in order to improve generalizability / robustness over a single estimator. Two very famous ...}
+      \field{journaltitle}{scikit-learn}
+      \field{shorttitle}{1.11. {Ensembles}}
+      \field{title}{1.11. {Ensembles}: {Gradient} boosting, random forests, bagging, voting, stacking}
+      \field{urlday}{7}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb Snapshot:/home/tommaso-pietrosanti/Zotero/storage/56URQTG4/ensemble.html:text/html
+      \endverb
+      \verb{urlraw}
+      \verb https://scikit-learn/stable/modules/ensemble.html
+      \endverb
+      \verb{url}
+      \verb https://scikit-learn/stable/modules/ensemble.html
+      \endverb
+    \endentry
+    \entry{dashtbayaz_physics-informed_2024}{misc}{}
+      \name{author}{4}{}{%
+        {{hash=dbc57048e78b85d07e253bf2f596f00f}{%
+           family={Dashtbayaz},
+           familyi={D\bibinitperiod},
+           given={Nima\bibnamedelima Hosseini},
+           giveni={N\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+        {{hash=7cb9068ae11950c04baf8731203ae4a7}{%
+           family={Farhani},
+           familyi={F\bibinitperiod},
+           given={Ghazal},
+           giveni={G\bibinitperiod}}}%
+        {{hash=970439fc395241892c0d91b79b22c9e8}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Boyu},
+           giveni={B\bibinitperiod}}}%
+        {{hash=133afd63cb91fffd84ee0874fa93faad}{%
+           family={Ling},
+           familyi={L\bibinitperiod},
+           given={Charles\bibnamedelima X.},
+           giveni={C\bibinitperiod\bibinitdelim X\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {arXiv}%
+      }
+      \strng{namehash}{230f1791594f179e8d365351bfc81108}
+      \strng{fullhash}{81011cd06b3c5f531201a36282af2dde}
+      \strng{bibnamehash}{230f1791594f179e8d365351bfc81108}
+      \strng{authorbibnamehash}{230f1791594f179e8d365351bfc81108}
+      \strng{authornamehash}{230f1791594f179e8d365351bfc81108}
+      \strng{authorfullhash}{81011cd06b3c5f531201a36282af2dde}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{abstract}{The residual loss in Physics-Informed Neural Networks (PINNs) alters the simple recursive relation of layers in a feed-forward neural network by applying a differential operator, resulting in a loss landscape that is inherently different from those of common supervised problems. Therefore, relying on the existing theory leads to unjustified design choices and suboptimal performance. In this work, we analyze the residual loss by studying its characteristics at critical points to find the conditions that result in effective training of PINNs. Specifically, we first show that under certain conditions, the residual loss of PINNs can be globally minimized by a wide neural network. Furthermore, our analysis also reveals that an activation function with well-behaved high-order derivatives plays a crucial role in minimizing the residual loss. In particular, to solve a \$k\$-th order PDE, the \$k\$-th derivative of the activation function should be bijective. The established theory paves the way for designing and choosing effective activation functions for PINNs and explains why periodic activations have shown promising performance in certain cases. Finally, we verify our findings by conducting a set of experiments on several PDEs. Our code is publicly available at https://github.com/nimahsn/pinns\_tf2.}
+      \field{month}{6}
+      \field{note}{arXiv:2405.01680 [cs]}
+      \field{shorttitle}{Physics-{Informed} {Neural} {Networks}}
+      \field{title}{Physics-{Informed} {Neural} {Networks}: {Minimizing} {Residual} {Loss} with {Wide} {Networks} and {Effective} {Activations}}
+      \field{urlday}{6}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{year}{2024}
+      \field{urldateera}{ce}
+      \verb{doi}
+      \verb 10.48550/arXiv.2405.01680
+      \endverb
+      \verb{file}
+      \verb Preprint PDF:/home/tommaso-pietrosanti/Zotero/storage/3UF7QEK2/Dashtbayaz et al. - 2024 - Physics-Informed Neural Networks Minimizing Residual Loss with Wide Networks and Effective Activati.pdf:application/pdf;Snapshot:/home/tommaso-pietrosanti/Zotero/storage/QHKADEN6/2405.html:text/html
+      \endverb
+      \verb{urlraw}
+      \verb http://arxiv.org/abs/2405.01680
+      \endverb
+      \verb{url}
+      \verb http://arxiv.org/abs/2405.01680
+      \endverb
+      \keyw{Computer Science - Machine Learning}
+    \endentry
+    \entry{fang_efficient_2022}{article}{}
+      \name{author}{5}{}{%
+        {{hash=c56de8c0cb8e30438527dd21b3c4e515}{%
+           family={Fang},
+           familyi={F\bibinitperiod},
+           given={Guoxin},
+           giveni={G\bibinitperiod}}}%
+        {{hash=3e4dcb62dc46c4d5a07983a1d4b19027}{%
+           family={Tian},
+           familyi={T\bibinitperiod},
+           given={Yingjun},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=1e79c0ad373c3feb8dc86ed847bf4cd5}{%
+           family={Yang},
+           familyi={Y\bibinitperiod},
+           given={Zhi-Xin},
+           giveni={Z\bibinithyphendelim X\bibinitperiod}}}%
+        {{hash=7e3e39d9b670ae3b7edc136ba414b51d}{%
+           family={Geraedts},
+           familyi={G\bibinitperiod},
+           given={Jo\bibnamedelima M.\bibnamedelimi P.},
+           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=67857bd3a22d47754bccb05202b9067d}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Charlie\bibnamedelimb C.\bibnamedelimi L.},
+           giveni={C\bibinitperiod\bibinitdelim C\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+      }
+      \strng{namehash}{692efe412a28974d168969aa863b6d5b}
+      \strng{fullhash}{ac3c9e33455de100e18103c0fe9f780b}
+      \strng{bibnamehash}{692efe412a28974d168969aa863b6d5b}
+      \strng{authorbibnamehash}{692efe412a28974d168969aa863b6d5b}
+      \strng{authornamehash}{692efe412a28974d168969aa863b6d5b}
+      \strng{authorfullhash}{ac3c9e33455de100e18103c0fe9f780b}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{This article presents an efficient learning-based method to solve the inverse kinematic (IK) problem on soft robots with highly nonlinear deformation. The major challenge of efficiently computing IK for such robots is due to the lack of analytical formulation for either forward or inverse kinematics. To address this challenge, we employ neural networks to learn both the mapping function of forward kinematics and also the Jacobian of this function. As a result, Jacobian-based iteration can be applied to solve the IK problem. A sim-to-real training transfer strategy is conducted to make this approach more practical. We first generate a large number of samples in a simulation environment for learning both the kinematic and the Jacobian networks of a soft robot design. Thereafter, a sim-to-real layer of differentiable neurons is employed to map the results of simulation to the physical hardware, where this sim-to-real layer can be learned from a very limited number of training samples generated on the hardware.}
+      \field{issn}{1941-014X}
+      \field{journaltitle}{IEEE/ASME Transactions on Mechatronics}
+      \field{month}{12}
+      \field{number}{6}
+      \field{title}{Efficient {Jacobian}-{Based} {Inverse} {Kinematics} {With} {Sim}-to-{Real} {Transfer} of {Soft} {Robots} by {Learning}}
+      \field{urlday}{6}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{volume}{27}
+      \field{year}{2022}
+      \field{urldateera}{ce}
+      \field{pages}{5296\bibrangedash 5306}
+      \range{pages}{11}
+      \verb{doi}
+      \verb 10.1109/TMECH.2022.3178303
+      \endverb
+      \verb{file}
+      \verb Full Text PDF:/home/tommaso-pietrosanti/Zotero/storage/FLPSR8XG/Fang et al. - 2022 - Efficient Jacobian-Based Inverse Kinematics With Sim-to-Real Transfer of Soft Robots by Learning.pdf:application/pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://ieeexplore.ieee.org/document/9790339
+      \endverb
+      \verb{url}
+      \verb https://ieeexplore.ieee.org/document/9790339
+      \endverb
+      \keyw{Kinematics,Computational modeling,Hardware,Inverse kinematics (IKs),Jacobian,Jacobian matrices,learning,Learning systems,Numerical models,sim-to-real,Soft robotics,soft robots}
+    \endentry
+    \entry{hunter_matplotlib_2007}{article}{}
+      \name{author}{1}{}{%
+        {{hash=a2f53dcc6bb05a06b8ad94176f80fe26}{%
+           family={Hunter},
+           familyi={H\bibinitperiod},
+           given={John\bibnamedelima D.},
+           giveni={J\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \strng{namehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{fullhash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{bibnamehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authorbibnamehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authornamehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authorfullhash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{issn}{1521-9615}
+      \field{journaltitle}{Comput. Sci. Eng.}
+      \field{number}{3}
+      \field{shorttitle}{Matplotlib}
+      \field{title}{Matplotlib: {A} {2D} {Graphics} {Environment}}
+      \field{urlday}{5}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{volume}{9}
+      \field{year}{2007}
+      \field{urldateera}{ce}
+      \field{pages}{90\bibrangedash 95}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1109/MCSE.2007.55
+      \endverb
+      \verb{urlraw}
+      \verb http://ieeexplore.ieee.org/document/4160265/
+      \endverb
+      \verb{url}
+      \verb http://ieeexplore.ieee.org/document/4160265/
+      \endverb
+    \endentry
+    \entry{lu_neural_2022}{article}{}
+      \name{author}{3}{}{%
+        {{hash=3aa06e4e73641d88c5c06b38c1a9c081}{%
+           family={Lu},
+           familyi={L\bibinitperiod},
+           given={Jiaoyang},
+           giveni={J\bibinitperiod}}}%
+        {{hash=87215bd826d5ce35a993ce28a2121f1b}{%
+           family={Zou},
+           familyi={Z\bibinitperiod},
+           given={Ting},
+           giveni={T\bibinitperiod}}}%
+        {{hash=633bd56e6898148330ea6180c6ec1b15}{%
+           family={Jiang},
+           familyi={J\bibinitperiod},
+           given={Xianta},
+           giveni={X\bibinitperiod}}}%
+      }
+      \strng{namehash}{d3fb86017ce9e73e32076d8a8ca92961}
+      \strng{fullhash}{d3fb86017ce9e73e32076d8a8ca92961}
+      \strng{bibnamehash}{d3fb86017ce9e73e32076d8a8ca92961}
+      \strng{authorbibnamehash}{d3fb86017ce9e73e32076d8a8ca92961}
+      \strng{authornamehash}{d3fb86017ce9e73e32076d8a8ca92961}
+      \strng{authorfullhash}{d3fb86017ce9e73e32076d8a8ca92961}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Inverse kinematics problems (IKP) are ubiquitous in robotics for improved robot control in widespread applications. However, the high non-linearity, complexity, and equation coupling of a general six-axis robotic manipulator pose substantial challenges in solving the IKP precisely and efficiently. To address this issue, we propose a novel approach based on neural network (NN) with numerical error minimization in this paper. Within our framework, the complexity of IKP is first simplified by a strategy called joint space segmentation, with respective training data generated by forward kinematics. Afterwards, a set of multilayer perception networks (MLP) are established to learn from the foregoing data in order to fit the goal function piecewise. To reduce the computational cost of the inference process, a set of classification models is trained to determine the appropriate forgoing MLPs for predictions given a specific input. After the initial solution is sought, being improved with a prediction error minimized, the refined solution is finally achieved. The proposed methodology is validated via simulations on Xarm6—a general 6 degrees of freedom manipulator. Results further verify the feasibility of NN for IKP in general cases, even with a high-precision requirement. The proposed algorithm has showcased enhanced efficiency and accuracy compared to NN-based approaches reported in the literature.}
+      \field{issn}{1424-8220}
+      \field{journaltitle}{Sensors (Basel)}
+      \field{month}{11}
+      \field{number}{22}
+      \field{title}{A {Neural} {Network} {Based} {Approach} to {Inverse} {Kinematics} {Problem} for {General} {Six}-{Axis} {Robots}}
+      \field{urlday}{6}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{volume}{22}
+      \field{year}{2022}
+      \field{urldateera}{ce}
+      \field{pages}{8909}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.3390/s22228909
+      \endverb
+      \verb{file}
+      \verb Full Text:/home/tommaso-pietrosanti/Zotero/storage/M2Z6W58E/Lu et al. - 2022 - A Neural Network Based Approach to Inverse Kinematics Problem for General Six-Axis Robots.pdf:application/pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://pmc.ncbi.nlm.nih.gov/articles/PMC9692333/
+      \endverb
+      \verb{url}
+      \verb https://pmc.ncbi.nlm.nih.gov/articles/PMC9692333/
+      \endverb
+    \endentry
+    \entry{luca_inverse_nodate}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=16cce6aed1e969020d64df76b20047bd}{%
+           family={Luca},
+           familyi={L\bibinitperiod},
+           given={Alessandro\bibnamedelima De},
+           giveni={A\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{fullhash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{bibnamehash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{authorbibnamehash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{authornamehash}{16cce6aed1e969020d64df76b20047bd}
+      \strng{authorfullhash}{16cce6aed1e969020d64df76b20047bd}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Inverse differential kinematics}
+      \verb{file}
+      \verb PDF:/home/tommaso-pietrosanti/Zotero/storage/9MWSJF9J/Luca - Inverse differential kinematics.pdf:application/pdf
+      \endverb
+    \endentry
+    \entry{roques_plantuml_2025}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=5b0307f0dc8021d89a0e3ffbd0a55037}{%
+           family={Roques},
+           familyi={R\bibinitperiod},
+           given={Arnaud},
+           giveni={A\bibinitperiod}}}%
+        {{hash=f87e2d40d316c9b17eb81f5555352d0a}{%
+           family={Contributors},
+           familyi={C\bibinitperiod},
+           given={PlantUML},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{c606e8b744fdecfffe2fafd0e6259fa9}
+      \strng{fullhash}{c606e8b744fdecfffe2fafd0e6259fa9}
+      \strng{bibnamehash}{c606e8b744fdecfffe2fafd0e6259fa9}
+      \strng{authorbibnamehash}{c606e8b744fdecfffe2fafd0e6259fa9}
+      \strng{authornamehash}{c606e8b744fdecfffe2fafd0e6259fa9}
+      \strng{authorfullhash}{c606e8b744fdecfffe2fafd0e6259fa9}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Generate diagrams from textual description}
+      \field{month}{12}
+      \field{note}{original-date: 2010-11-04T15:55:50Z}
+      \field{title}{{PlantUML} {Software}}
+      \field{urlday}{6}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{year}{2025}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://github.com/plantuml/plantuml
+      \endverb
+      \verb{url}
+      \verb https://github.com/plantuml/plantuml
+      \endverb
+    \endentry
+    \entry{siciliano_foundations_2025}{book}{}
+      \name{author}{4}{}{%
+        {{hash=38f7a70abf2d86e432d63826f560ab93}{%
+           family={Siciliano},
+           familyi={S\bibinitperiod},
+           given={Bruno},
+           giveni={B\bibinitperiod}}}%
+        {{hash=ff3e3865edda89166207ec2d8a4c22aa}{%
+           family={Villani},
+           familyi={V\bibinitperiod},
+           given={Luigi},
+           giveni={L\bibinitperiod}}}%
+        {{hash=dcc89269b2eb1155024b2da9fd7c68eb}{%
+           family={Oriolo},
+           familyi={O\bibinitperiod},
+           given={Giuseppe},
+           giveni={G\bibinitperiod}}}%
+        {{hash=819619da696db273155e342cf29a17f7}{%
+           family={De\bibnamedelima Luca},
+           familyi={D\bibinitperiod\bibinitdelim L\bibinitperiod},
+           given={Alessandro},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \list{location}{1}{%
+        {Cham}%
+      }
+      \list{publisher}{1}{%
+        {Springer Nature Switzerland}%
+      }
+      \strng{namehash}{87b7a62a01263043a997b937dfe79845}
+      \strng{fullhash}{7d3c464d34df940bd43a62578f5fd38b}
+      \strng{bibnamehash}{87b7a62a01263043a997b937dfe79845}
+      \strng{authorbibnamehash}{87b7a62a01263043a997b937dfe79845}
+      \strng{authornamehash}{87b7a62a01263043a997b937dfe79845}
+      \strng{authorfullhash}{7d3c464d34df940bd43a62578f5fd38b}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{isbn}{978-3-031-85522-1 978-3-031-85523-8}
+      \field{series}{Advanced {Textbooks} in {Control} and {Signal} {Processing}}
+      \field{title}{Foundations of {Robotics}}
+      \field{urlday}{4}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{year}{2025}
+      \field{urldateera}{ce}
+      \verb{doi}
+      \verb 10.1007/978-3-031-85523-8
+      \endverb
+      \verb{urlraw}
+      \verb https://link.springer.com/10.1007/978-3-031-85523-8
+      \endverb
+      \verb{url}
+      \verb https://link.springer.com/10.1007/978-3-031-85523-8
+      \endverb
+      \keyw{Actuator,Algorithms,Automation,Control,Kinematics,Mobile Robots,Modeling,Motion Planning,Robotics,Robotics Textbook,Sensor,Simulation}
+    \endentry
+    \entry{us_epa_greenhouse_2015}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=ef2c31aa495858b401d55ff79521c33f}{%
+           family={US\bibnamedelima EPA},
+           familyi={U\bibinitperiod\bibinitdelim E\bibinitperiod},
+           given={OAR},
+           giveni={O\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \strng{namehash}{ef2c31aa495858b401d55ff79521c33f}
+      \strng{fullhash}{ef2c31aa495858b401d55ff79521c33f}
+      \strng{bibnamehash}{ef2c31aa495858b401d55ff79521c33f}
+      \strng{authorbibnamehash}{ef2c31aa495858b401d55ff79521c33f}
+      \strng{authornamehash}{ef2c31aa495858b401d55ff79521c33f}
+      \strng{authorfullhash}{ef2c31aa495858b401d55ff79521c33f}
+      \field{sortinit}{U}
+      \field{sortinithash}{6901a00e45705986ee5e7ca9fd39adca}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{A calculator that allows users to translate abstract greenhouse gas amounts into concrete terms that are easy to understand.}
+      \field{month}{8}
+      \field{title}{Greenhouse {Gas} {Equivalencies} {Calculator}}
+      \field{type}{Data and {Tools}}
+      \field{urlday}{7}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{year}{2015}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb Snapshot:/home/tommaso-pietrosanti/Zotero/storage/G6U5FE9S/greenhouse-gas-equivalencies-calculator.html:text/html
+      \endverb
+      \verb{urlraw}
+      \verb https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator
+      \endverb
+      \verb{url}
+      \verb https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator
+      \endverb
+    \endentry
+    \entry{waskom_seaborn_2021}{article}{}
+      \name{author}{1}{}{%
+        {{hash=9f118467e509f7d2d04cfbdb8d33accf}{%
+           family={Waskom},
+           familyi={W\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{fullhash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{bibnamehash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{authorbibnamehash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{authornamehash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \strng{authorfullhash}{9f118467e509f7d2d04cfbdb8d33accf}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{issn}{2475-9066}
+      \field{journaltitle}{JOSS}
+      \field{month}{4}
+      \field{number}{60}
+      \field{shorttitle}{seaborn}
+      \field{title}{seaborn: statistical data visualization}
+      \field{urlday}{5}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{volume}{6}
+      \field{year}{2021}
+      \field{urldateera}{ce}
+      \field{pages}{3021}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.21105/joss.03021
+      \endverb
+      \verb{file}
+      \verb Full Text:/home/tommaso-pietrosanti/Zotero/storage/CUMERA3B/Waskom - 2021 - seaborn statistical data visualization.pdf:application/pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://joss.theoj.org/papers/10.21105/joss.03021
+      \endverb
+      \verb{url}
+      \verb https://joss.theoj.org/papers/10.21105/joss.03021
+      \endverb
+    \endentry
+    \entry{weiming_embodied_2023}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=9811e8ad7440c3b1d51de42d58b516e6}{%
+           family={Weiming},
+           familyi={W\bibinitperiod},
+           given={Qu},
+           giveni={Q\bibinitperiod}}}%
+        {{hash=34438df381dc741a8c58ed31281b3124}{%
+           family={Tianlin},
+           familyi={T\bibinitperiod},
+           given={Liu},
+           giveni={L\bibinitperiod}}}%
+        {{hash=b0fb759f890fc9ab4304d1e94146f19b}{%
+           family={Xihong},
+           familyi={X\bibinitperiod},
+           given={Wu},
+           giveni={W\bibinitperiod}}}%
+        {{hash=a1d82c6e05269567d9092227a7b0527a}{%
+           family={Dingsheng},
+           familyi={D\bibinitperiod},
+           given={Luo},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{06ce8aee32078a95cb7a781d9aa816c6}
+      \strng{fullhash}{ea74fc2a26351d6dbfdc6969a463274d}
+      \strng{bibnamehash}{06ce8aee32078a95cb7a781d9aa816c6}
+      \strng{authorbibnamehash}{06ce8aee32078a95cb7a781d9aa816c6}
+      \strng{authornamehash}{06ce8aee32078a95cb7a781d9aa816c6}
+      \strng{authorfullhash}{ea74fc2a26351d6dbfdc6969a463274d}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Forward and inverse kinematic models are fundamental to robot arms, serving as the basis for the robot arm's operational tasks. However, in model learning of robot arms, especially in the presence of redundant degrees of freedom, inverse kinematic model learning is more challenging than forward kinematic model learning due to the non-convex problem caused by multiple solutions. Besides, Current learning-based methods often segregate data sampling from model training, potentially leading to suboptimal data utilization and restricted model adaptability. In this paper, we introduce the concept of “Embodiment” and propose a framework for autonomous learning of the robot arm inverse kinematic model based on embodied self-supervised learning (EMSSL) with sampling and training coordination, effectively solving the non-convex problem of the inverse kinematic model and significantly enhancing data sampling efficiency. Concurrently, we investigate batch inference and parallel computation strategies for data sampling to expedite model learning. Additionally, we develop two approaches for the fast adaptation of the robot arm models. A series of experimental evaluations attest to the efficacy of our proposed method.}
+      \field{booktitle}{2023 {IEEE} {International} {Conference} on {Development} and {Learning} ({ICDL})}
+      \field{month}{11}
+      \field{title}{Embodied {Self}-{Supervised} {Learning} ({EMSSL}) with {Sampling} and {Training} {Coordination} for {Robot} {Arm} {Inverse} {Kinematic} {Model} {Learning}}
+      \field{urlday}{6}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{year}{2023}
+      \field{urldateera}{ce}
+      \field{pages}{100\bibrangedash 106}
+      \range{pages}{7}
+      \verb{doi}
+      \verb 10.1109/ICDL55364.2023.10364338
+      \endverb
+      \verb{file}
+      \verb Snapshot:/home/tommaso-pietrosanti/Zotero/storage/ZKI9AGF5/10364338.html:text/html
+      \endverb
+      \verb{urlraw}
+      \verb https://ieeexplore.ieee.org/abstract/document/10364338
+      \endverb
+      \verb{url}
+      \verb https://ieeexplore.ieee.org/abstract/document/10364338
+      \endverb
+      \keyw{Kinematics,Computational modeling,Adaptation models,coordination,data sampling,embodied self-supervised learning (EMSSL),Manipulators,model training,robot arm inverse kinematics model,Robot kinematics,Self-supervised learning,Training}
+    \endentry
+    \entry{noauthor_welcome_nodate}{misc}{}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labeltitlesource}{title}
+      \field{title}{Welcome to {cuML}’s documentation! — cuml 25.10.00 documentation}
+      \field{urlday}{5}
+      \field{urlmonth}{12}
+      \field{urlyear}{2025}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb Welcome to cuML’s documentation! — cuml 25.10.00 documentation:/home/tommaso-pietrosanti/Zotero/storage/IW776T4U/stable.html:text/html
+      \endverb
+      \verb{urlraw}
+      \verb https://docs.rapids.ai/api/cuml/stable/
+      \endverb
+      \verb{url}
+      \verb https://docs.rapids.ai/api/cuml/stable/
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

@@ -152,7 +152,7 @@ def main():
 
     svr_p = {k: v for k, v in best_config.items() if k in ['kernel','gamma','C','epsilon','degree']}
 
-    # Robust cleanup for best_config (pandas might make degree float/nan if not present in all rows)
+    # cleanup in case degree is made n/a from pandas
     if 'degree' in svr_p:
         if pd.isna(svr_p['degree']):
             del svr_p['degree']

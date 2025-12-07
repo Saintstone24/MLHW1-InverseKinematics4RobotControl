@@ -20,24 +20,59 @@ move_with_resolution() {
     local filename=$(basename "$src_file")
     local dest_file="$dest_dir/$filename"
 
+    # Safety check: Don't move a file onto itself
+    if [ "$src_file" == "$dest_file" ]; then
+        return
+    fi
+
     if [ -e "$dest_file" ]; then
         # Conflict detected: Generate timestamp
-        # Format: _ts-DD-MM.HH-MM
         local timestamp=$(date +"_ts-%d-%m.%H-%M")
-
-        # Extract extension and base name
         local extension="${filename##*.}"
         local base="${filename%.*}"
-
-        # New filename
         local new_filename="${base}${timestamp}.${extension}"
         local new_dest_file="$dest_dir/$new_filename"
 
-        echo "  [RESOLVED] Conflict for '$filename'. Renaming to '$new_filename'"
+        echo "    [RESOLVED] Conflict for '$filename'. Renaming to '$new_filename'"
         mv "$src_file" "$new_dest_file"
     else
-        # No conflict, just move
         mv "$src_file" "$dest_file"
+    fi
+}
+
+# Generic function to organize files by "prof" pattern
+organize_content() {
+    local source_path="$1"
+    local target_root="$2"
+    local extension="$3"
+
+    # Check if source directory exists
+    if [ ! -d "$source_path" ]; then return; fi
+
+    # Count files to process
+    local count=$(find "$source_path" -maxdepth 1 -name "*.$extension" | wc -l)
+
+    if [ "$count" -gt 0 ]; then
+        # Define subfolders
+        local dir_profiles="$target_root/profiles"
+        local dir_results="$target_root/results"
+
+        # Create subfolders
+        mkdir -p "$dir_profiles"
+        mkdir -p "$dir_results"
+
+        # Process files
+        for file in "$source_path"/*.$extension; do
+            local filename=$(basename "$file")
+
+            # Check for "prof" string in filename
+            if [[ "$filename" == *"prof"* ]]; then
+                move_with_resolution "$file" "$dir_profiles"
+            else
+                move_with_resolution "$file" "$dir_results"
+            fi
+        done
+        echo "  -> Organized $count .$extension files from $(basename "$source_path") into $(basename "$target_root")/{profiles,results}"
     fi
 }
 
@@ -47,7 +82,7 @@ for dir in "$SRC_DIR"/*/; do
     dir=${dir%/}
     dirname=$(basename "$dir")
 
-    # Skip if not a directory (just safety)
+    # Skip if not a directory
     if [ ! -d "$dir" ]; then continue; fi
 
     # Skip special folders
@@ -58,43 +93,29 @@ for dir in "$SRC_DIR"/*/; do
     # ==========================================
     # 1. HANDLE CSV FILES
     # ==========================================
-    # Check for any .csv files in the current folder (maxdepth 1 to avoid recursing)
-    count_csv=$(find "$dir" -maxdepth 1 -name "*.csv" | wc -l)
+    # A. Move loose CSVs from src/DIR -> src/DIR/csvs/{profiles,results}
+    organize_content "$dir" "$dir/csvs" "csv"
 
-    if [ "$count_csv" -gt 0 ]; then
-        target_csv_dir="$dir/csvs"
-
-        # Create csvs folder if missing
-        if [ ! -d "$target_csv_dir" ]; then
-            mkdir -p "$target_csv_dir"
-        fi
-
-        for file in "$dir"/*.csv; do
-            move_with_resolution "$file" "$target_csv_dir"
-        done
-        echo "  -> Processed $count_csv CSVs into $dirname/csvs/"
+    # B. Organize existing CSVs inside src/DIR/csvs -> src/DIR/csvs/{profiles,results}
+    if [ -d "$dir/csvs" ]; then
+        organize_content "$dir/csvs" "$dir/csvs" "csv"
     fi
 
     # ==========================================
     # 2. HANDLE PNG FILES (Diagrams)
     # ==========================================
-    count_png=$(find "$dir" -maxdepth 1 -name "*.png" | wc -l)
+    target_diagram_dir="$DIAGRAMS_ROOT/$dirname"
 
-    if [ "$count_png" -gt 0 ]; then
-        target_diagram_dir="$DIAGRAMS_ROOT/$dirname"
-
-        # Create matching folder in ../diagrams if missing
-        if [ ! -d "$target_diagram_dir" ]; then
-            mkdir -p "$target_diagram_dir"
-            echo "  -> Created new diagram folder: diagrams/$dirname"
-        fi
-
-        for file in "$dir"/*.png; do
-            move_with_resolution "$file" "$target_diagram_dir"
-        done
-
-        echo "  -> Processed $count_png PNGs into diagrams/$dirname/"
+    # Ensure the target diagram directory exists
+    if [ ! -d "$target_diagram_dir" ]; then
+        mkdir -p "$target_diagram_dir"
     fi
+
+    # A. Move loose PNGs from src/DIR -> diagrams/DIR/{profiles,results}
+    organize_content "$dir" "$target_diagram_dir" "png"
+
+    # B. Organize existing PNGs inside diagrams/DIR -> diagrams/DIR/{profiles,results}
+    organize_content "$target_diagram_dir" "$target_diagram_dir" "png"
 
     echo ""
 done
