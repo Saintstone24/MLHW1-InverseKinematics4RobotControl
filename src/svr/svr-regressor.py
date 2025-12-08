@@ -35,7 +35,7 @@ except ImportError:
 SVR_PARAM_RANGES = {
     'kernel': ['rbf', 'poly'],
     'degree': [4, 5], # Only used if kernel='poly'
-    'gamma': ['scale', 'auto'], # 'scale' is generally robust
+    'gamma': ['scale'], # Since we use standard scaling they are the same
     'C': [10.0],
     'epsilon': [0.01, 0.1]
 }

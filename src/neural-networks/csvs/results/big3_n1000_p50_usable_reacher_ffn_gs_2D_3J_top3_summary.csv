@@ -1,3 +1,0 @@
-epochs,dropout,activation,layers,units,loss_type,lambda_pinn,feature_mode,mean_r2,mean_mse,mean_cart_mse,test_r2,test_mse,test_cart_mse,plot
-70,0,relu,3,64,mse,0.0,standard,0.6496633291244507,0.0017629040327544014,0.00029716800469173116,0.48635220527648926,0.0011511065531522036,0.000196644882000337,big3_n1000_p50_usable_reacher_ffn_gs_2D_3J_rank1_standard_scatter.png
-70,0,relu,5,64,mse,0.0,standard,0.6379467646280924,0.001821877163213988,0.00029675910919611695,0.4579056203365326,0.001212841714732349,0.00018915584652376912,big3_n1000_p50_usable_reacher_ffn_gs_2D_3J_rank2_standard_scatter.png

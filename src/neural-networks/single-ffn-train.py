@@ -41,7 +41,6 @@ MODEL_CONFIG = {
     'learning_rate': 0.001,
     'k_folds': 5,
     'patience': 15,
-    # New Physics Params
     'loss_type': 'mae', # 'mse' or 'mae'
     'lambda_pinn': 1.0  # Weight of physics loss (0.0 to disable)
 }
@@ -153,12 +152,12 @@ def main():
 
     dim_info = {'n_pos': len(pos_cols), 'n_q': len(q_cols)}
 
-    # 1. CV Stability
+    # 1. CV Loss
     t_curves, v_curves = run_cv(X_train, y_train, MODEL_CONFIG, device, fk_wrapper, dim_info)
     plot_utils.plot_learning_curve_with_std(
         np.mean(t_curves, axis=0), np.std(t_curves, axis=0),
         np.mean(v_curves, axis=0), np.std(v_curves, axis=0),
-        filename=f"{file_prefix}_cv_stability.png",
+        filename=f"{file_prefix}_cv_loss.png",
         config=MODEL_CONFIG
     )
 

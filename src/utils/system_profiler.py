@@ -30,9 +30,6 @@ class SystemProfiler(ContextDecorator):
                  plot_output=None, print_report=False,
                  measure_carbon=True,
                  save_csv=True, csv_tag=None):
-        """
-        Enhanced Profiler with Adaptive Plotting.
-        """
         self.interval = interval
         self.monitor_cpu = monitor_cpu
         self.monitor_gpu = monitor_gpu and HAS_GPU
@@ -145,7 +142,6 @@ class SystemProfiler(ContextDecorator):
             tag = f"_{self.csv_tag}" if self.csv_tag else ""
             filename = f"profiling{tag}_{timestamp}.csv"
 
-            # Use raw sampling data for CSV
             with open(filename, 'w', newline='') as f:
                 writer = csv.writer(f)
                 header = ["time", "cpu_percent", "ram_mb", "gpu_util", "gpu_mem_mb", "carbon_emissions_kg_total"]
@@ -174,6 +170,7 @@ class SystemProfiler(ContextDecorator):
             return
 
         # --- Adaptive Sampling ---
+        # Used if the number of samples is too big for a reasonably readible diagram
         MAX_PLOT_POINTS = 1000
         n_points = len(self.samples["time"])
 

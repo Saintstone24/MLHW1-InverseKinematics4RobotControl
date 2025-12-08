@@ -24,6 +24,9 @@ def create_loader(X, y, batch_size=32, shuffle=False):
     return DataLoader(TensorDataset(tensor_x, tensor_y), batch_size=batch_size, shuffle=shuffle)
 
 class EarlyStopping:
+    """
+    Implements early stopping. Defaults to 10^-4 as minimum delta and 5 epochs for patience
+    """
     def __init__(self, patience=5, min_delta=1e-4):
         self.patience = patience
         self.min_delta = min_delta
@@ -43,6 +46,9 @@ class EarlyStopping:
             self.counter = 0
 
 def save_results_csv(results_list, filename):
+    """
+    Writes the pandas dataframe into a csv
+    """
     df = pd.DataFrame(results_list)
     df.to_csv(filename, index=False)
     print(f"Results saved to: {filename}")
@@ -53,6 +59,9 @@ def save_results_csv(results_list, filename):
 # ==========================================
 
 class PhysicsInformedLoss(nn.Module):
+    """
+    Encodes the physics based loss into a nn.Module subclass. This gets called as a criterion in the ffn grid search
+    """
     def __init__(self, fk_wrapper, scaler_X, scaler_y, lambda_pinn=0.1, base_loss='mse', dim_info=None, device='cpu'):
         super().__init__()
         self.fk = fk_wrapper

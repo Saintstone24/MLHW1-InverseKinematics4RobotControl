@@ -1,2 +1,0 @@
-model,config,cv_mean_r2,cv_std_r2,final_test_r2,final_test_mse,final_test_mae
-Handcrafted FFN,"{'layers': 5, 'units': 128, 'activation': 'tanh', 'dropout': 0.1, 'epochs': 300, 'batch_size': 64, 'learning_rate': 0.001, 'scaler': <class 'sklearn.preprocessing._data.MinMaxScaler'>, 'loss': 'physics', 'lambda_fk': 10.0}",0.6243982434272766,0.006082075467345217,0.41812875866889954,0.0012620346387848258,0.027500377967953682

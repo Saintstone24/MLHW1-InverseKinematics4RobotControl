@@ -26,13 +26,10 @@ except ImportError:
     sys.exit(1)
 
 # ==========================================
-#        CANONICAL MODEL DEFINITION
+#        FK MODEL DEFINITION
 # ==========================================
 
 class FKModel(nn.Module):
-    """
-    The Forward Kinematics Network: f(q) -> x
-    """
     def __init__(self, input_dim, output_dim, num_layers, hidden_dim, activation_name):
         super(FKModel, self).__init__()
         layers = []
@@ -42,16 +39,16 @@ class FKModel(nn.Module):
         elif activation_name == 'tanh': act_fn = nn.Tanh
         else: raise ValueError(f"Unknown activation: {activation_name}")
 
-        # Input
+        # Input Layer
         layers.append(nn.Linear(input_dim, hidden_dim))
         layers.append(act_fn())
 
-        # Hidden
+        # Hidden Layers
         for _ in range(num_layers):
             layers.append(nn.Linear(hidden_dim, hidden_dim))
             layers.append(act_fn())
 
-        # Output (No activation for regression)
+        # Output
         layers.append(nn.Linear(hidden_dim, output_dim))
         self.network = nn.Sequential(*layers)
 
@@ -68,7 +65,7 @@ class ScaledFKWrapper(nn.Module):
         self.raw_model = raw_model
         self.device = device
 
-        # Extract scalers robustly
+        # Extract scalers
         x_mean = scalers.get('x_mean', scalers.get('X_mean'))
         x_scale = scalers.get('x_scale', scalers.get('X_scale'))
         y_mean = scalers.get('y_mean')
@@ -92,7 +89,6 @@ def load_fk_model(path, device):
     if not os.path.exists(path):
         raise FileNotFoundError(f"FK Model not found at: {path}")
 
-    # FIX: weights_only=False allows loading numpy arrays (scalers) stored in the checkpoint
     checkpoint = torch.load(path, map_location=device, weights_only=False)
     config = checkpoint['config']
 
