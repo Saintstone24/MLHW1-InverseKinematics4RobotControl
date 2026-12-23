@@ -9,3 +9,19 @@ htmlcov
 venv
 misc/
 misc
+
+# Local-only paths/secrets
+*.env
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bbl-SAVE-ERROR
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.run.xml
+*.synctex.gz
+*.toc

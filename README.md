@@ -9,24 +9,28 @@ The following repository contains the research work and the scripts produced for
 ``` 
 .
 ├── README.md
+├── report.pdf
 ├── report/
-│   ├── src
+│   ├── images
+│   └── src
 ├── src/
 │   ├── datasets
-│   ├── ensembles
+│   ├── forward-kinematics
 │   ├── knn
+│   ├── mixture-of-experts
+│   ├── neural-networks
 │   ├── random-forests
-│   ├── shallow-fnn
-│   └── svr
+│   ├── svr
+│   └── utils
 └── diagrams/
-    ├── datasets
-    ├── ensembles
+    ├── forward-kinematics
     ├── knn
+    ├── mixture-of-experts
+    ├── neural-networks
     ├── random-forests
-    ├── shallow-fnn
     └── svr
 ```
 
 Aside from the `report` subdirectory, the structure of the other two main subdirectories is symmetric:
-- The `src` directory contains a subfolder for every method tested, plus the profiler and the datasets 
+- The `src` directory contains a subfolder for every method tested, plus the datasets and the shared utilities (data loading, plotting, profiler) in `utils`
 - For each model used, the `diagrams` folder contains a folder with the generated diagrams for the model
