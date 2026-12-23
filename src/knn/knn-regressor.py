@@ -160,10 +160,9 @@ def main():
     final_model = KNeighborsRegressor(**knn_p, n_jobs=args.jobs)
     final_model.fit(X_tr_s, y_tr_s)
 
-    # --- Predict on TRAIN set (Modified: Use Cross-Validation) ---
+    # --- Predict on TRAIN set (Use Cross-Validation) ---
     print("Generating Cross-Validated predictions for Train Scatter plot...")
     # This ensures we don't get 'perfect' predictions by matching points to themselves.
-    # We use cv=5 or 3 depending on data size, 5 is standard.
     pred_train_s = cross_val_predict(final_model, X_tr_s, y_tr_s, cv=5, n_jobs=args.jobs)
     pred_train = sc_y.inverse_transform(pred_train_s)
 

@@ -66,7 +66,6 @@ def main():
     filtered_combinations = []
     seen = set()
     for params in combinations:
-        # Create a canonical key
         p = params.copy()
         if p['kernel'] != 'poly':
             del p['degree'] # Irrelevant for RBF

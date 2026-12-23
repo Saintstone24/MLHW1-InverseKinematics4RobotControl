@@ -63,7 +63,6 @@ def main():
         fk_wrapper = train_fk.load_fk_model(args.fk_model, device)
 
     # 3. Setup Grid Search
-    # Random Forests handle high dimensionality well, so we test 'augmentation' too
     modes = ['standard', 'augmentation']
     combinations = get_combinations(RF_PARAM_GRID, modes)
 

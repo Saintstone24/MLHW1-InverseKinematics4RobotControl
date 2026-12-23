@@ -1,4 +1,4 @@
-% Created 2025-12-08 Mon 01:06
+% Created 2025-12-08 Mon 03:37
 % Intended LaTeX compiler: pdflatex
 \documentclass[11pt]{article}
 \usepackage[utf8]{inputenc}
@@ -20,11 +20,11 @@
 \newcommand{\sectionbreak}{\clearpage}
 \author{Tommaso Pietrosanti}
 \date{\today}
-\title{Inverse Kinematics for Robot Control through machine learning algorithms\\\medskip
-\large A research homework for Machine Learning (a.y. 2025/26)}
+\title{Inverse Kinematics for Robot Control through Machine Learning\\\medskip
+\large A research homework for Machine Learning (a.y. 2025/26, MARR)}
 \hypersetup{
  pdfauthor={Tommaso Pietrosanti},
- pdftitle={Inverse Kinematics for Robot Control through machine learning algorithms},
+ pdftitle={Inverse Kinematics for Robot Control through Machine Learning},
  pdfkeywords={},
  pdfsubject={},
  pdfcreator={Emacs 29.3 (Org mode 9.7.34)}, 
@@ -41,18 +41,18 @@
 \setcounter{tocdepth}{2}
 \tableofcontents
 \section{Introduction}
-\label{sec:org42807d9}
+\label{sec:orgc0f2afc}
 \label{sec:intro}
 \subsection{Problem Formulation}
-\label{sec:org8c59110}
-The problem at hand consisted in learning the inverse kinematics ``function'', constrained to small displacements of the end effector position and given an initial configuration.
+\label{sec:org702a522}
+The problem at hand consisted of learning the inverse kinematics ``function'', constrained to small displacements of the end effector position and given an initial configuration.
 Formally, given \(x\in\mathbb{R}^m, q\in\mathbb{R}^n\), the function to learn is
 
 \begin{equation}
 f(\mathbf{x},\mathbf{q},\mathbf{dx}) = \mathbf{dq} \label{eq:targetfunc}
 \end{equation}
 
-Where \(\mathbf{x}\) is the end effector position vector, \(\mathbf{q}\) is the joint configuration vector and \(mathbf{dx},\mathbf{dq}\) are small displacements in the end effector position and joint configuration. Since the joints of the robots we will control are all revolute, we can refer to the joint values as angles. Moreover, given the mathematical meaning of \(\mathbf{dx}\) and \(\mathbf{dq}\), we can refer to them as end effector velocities and joint (angular) velocities so to avoid repeating differential changes in end effector position or joint configuration.
+Where \(\mathbf{x}\) is the end effector position vector, \(\mathbf{q}\) is the joint configuration vector and \(\mathbf{dx},\mathbf{dq}\) are small displacements in the end effector position and joint configuration. Since the joints of the robots we will control are all revolute, we can refer to the joint values as angles. Moreover, given the mathematical meaning of \(\mathbf{dx}\) and \(\mathbf{dq}\), we can refer to them as end effector velocities and joint (angular) velocities to avoid repeating \emph{differential changes in end effector position or joint configuration}.
 
 Eq.\ref{eq:targetfunc} is a known problem in robotics, more specifically it is a particular example of the differential inverse kinematics problem. If the task space spans only in the position of the end effector - and not on the orientation - we can compute the analytic Jacobian (when possible!) and obtain the following relation \autocites{luca_inverse_nodate}[][]{siciliano_foundations_2025}:
 
@@ -62,28 +62,28 @@ dx = J_x(q)dq \to dq = J_r^{-1}(q)dx \label{eq:invdiff}
 
 Which, however, is not easily solved analytically if not for specific cases where the structure of the robot grants a closed form solution or, in general, for those in which the inverse jacobian (whether analytic or geometric) can be obtained. Difficult cases to solve include, for example, redundant robots, with a number of joints strictly greater than the task space dimension. In such cases there surely are areas where the number of solutions is infinite (and so are the number of possible joint velocities that can be applied to obtain the desired end effector velocity).
 
-Truth be told, redundant cases are difficult to learn for machine learning models as well. Even though we can hope, for example, that a reasonably crafted neural network will approximate any non linear function\autocite{noauthor_universal_2025}, the clear and not so implicit assumption is that what we are trying to learn is in fact a function. In our case, it is clear that such an assumption may not hold.
+Truthfully, redundant cases are difficult to learn for machine learning models as well. Even though we can hope, for example, that a reasonably crafted neural network will approximate any non linear function\autocite{noauthor_universal_2025}, the clear and not so implicit assumption is that what we are trying to learn is in fact a function. In our case, such an assumption may not hold.
 
 What follows, then, is my personal attempt at solving this problem.
 \subsection{Report Structure}
-\label{sec:orgf721cde}
+\label{sec:org1f3d18d}
 
 The rest of the report is structured as follows:
 
 \begin{itemize}
-\item \hyperref[sec:org5c2ae49]{The next section} will introduce the tools used, both hardware and software. The main metrics for evaluating performance are also mentioned, along with a brief description of the use of AI;
-\item \hyperref[sec:org1f392b0]{Section three} specifies the angle at which the problem was tackled, along with the main questions that I was trying to answer;
-\item \hyperref[sec:org5c2ae49]{Section four} contains a description of each (main) experiment carried out: more specifically, each subsection deals with one particular model, along with hyperparameter tuning and main findings;
-\item \hyperref[sec:org63dbd00]{Section five} draws the final conclusions, pointing both at other ways the problem may have been explored and at the mistakes that were made in the pursuit of solving the problem.
+\item \hyperref[sec:org8299efb]{The next section} will introduce the tools used, both hardware and software. The main metrics for evaluating performance are also mentioned, along with a brief description of the use of AI;
+\item \hyperref[sec:orgb3ae328]{Section three} specifies the angle at which the problem was tackled, along with the main questions I was trying to answer;
+\item \hyperref[sec:org8299efb]{Section four} contains a description of each (main) experiment carried out: more specifically, each subsection deals with one particular model, along with hyperparameter tuning and main findings;
+\item \hyperref[sec:orgc9c9ca8]{Section five} draws the final conclusions, pointing both at other ways the problem may have been explored and at the mistakes that were made in the pursuit of solving the problem.
 \end{itemize}
 \section{The tools}
-\label{sec:org5c2ae49}
+\label{sec:org8299efb}
 \label{sec:tools}
 \subsection{The hardware}
-\label{sec:org464acc1}
+\label{sec:org15e52a3}
 All computations have been done with a \emph{GeForce 5060 Laptop GPU} and a Ryzen 7 16 cores 5GHz processor. To be specific, the laptop used is a Lenovo LOQ 15 2025 (\emph{83JG LOQ 15AHP10}), with 32GB of DDR5 memory; the operating system used was Ubuntu 24.04 LTS.
 \subsection{Datasets}
-\label{sec:orgb04b86b}
+\label{sec:orgcc6f145}
 
 As for the datasets, I mainly used the first one of each category. That is, those of form  \texttt{reacherX-Y-1} with \texttt{X} equal to 3, 4 and 6 and \texttt{Y} being \texttt{train} or \texttt{test}. If not specified otherwise, when mentioning a dataset for a reacher without stating which one it is, I am referring to one of these. Another dataset was also collected directly from the given simulation environment in Gazebo/ROS. Observing the structure of the dataset, it seems like much of the reachable workspace was sampled for the training and test sets.
 
@@ -114,14 +114,45 @@ Taking the planar robot train set as an example (see fig.\ref{fig:workspace-reac
     \label{fig:reacher3-train-1-comparison}
 \end{figure}
 
-Looking at the distribution of each joint angle, we see instead that the majority of samples were collected at the positive upper bound of each joint, namely \(\pi\) and 1.8 radians for \(q_1\), \(q_2\) and \(q_3\) respectively. Finally, as for the distribution of \(\mathbf{dq}\), the imbalance that can be seen on fig.\ref{fig:2} will also be evident when looking at the scatter plots of each model, which all struggle to recognize zero joint velocities as such. A similar discussion can be made for the other datasets, for which diagrams are given in the repository folder. In fact, all the relevant diagrams are in the \texttt{report/images} folder. Some of them are not included in the report for the sake of brevity of discussion.
+Looking at the distribution of each joint angle, we see instead that the majority of samples were collected at the positive upper bound of each joint, namely \(\pi\) and 1.8 radians for \(q_1\), then \(q_2\) and \(q_3\) respectively. Finally, as for the distribution of \(\mathbf{dq}\), the imbalance that can be seen on fig.\ref{fig:2} will also be evident when looking at the scatter plots of each model, which all struggle to recognize zero joint velocities as such. A similar discussion can be made for the other datasets, for which diagrams are given in the repository folder. In fact, all the relevant diagrams are in the \texttt{report/images} folder. Some of them are not included in the report for the sake of brevity. For the complete list of generated diagrams, consult the \texttt{diagrams} subdirectory, which is further described in the next subsection.
 \subsection{The software}
-\label{sec:orgd9e8908}
+\label{sec:org4f5c812}
 
 The final iteration of the code structure can be observed in fig.\ref{fig:plantuml-code}. Each module practically corresponds to a folder, which in turn contains both the python script for training and the \texttt{.csv} files with results of the code execution in terms of \(R^2\) score and mean squared error, plus other files which contain information about system resources usage, elapsed time of execution and - sometimes - data about the estimated carbon emissions necessary to perform the most demanding routines of the code (usually grid search). The only exceptions to this rule are obviously the \texttt{datasets} folder and the \texttt{venv} folder which contains all the python files of the virtual environment.
 
 The code structure of \texttt{/src} is exactly mimicked in the \texttt{/diagrams} folder, which contains for each model type all the produced diagrams. A bash script (\texttt{organize\_files}) is responsible for moving each \texttt{.png} and \texttt{.csv} file where it belongs. Most of the training has been profiled using a custom profiler class that can be found in the \texttt{utils} subdirectory. The utils subdirectory also contains a \texttt{data\_utils} and \texttt{plot\_utils} script, which as the name suggests have been used to gather all the data management and plotting functions.
-Finally, two other scripts have been used for data visualization: they employ \texttt{pandas} to fetch and analyze the csvs and \texttt{seaborn} for visualization. Since they have been developed separately from the rest of the code, they are in a \texttt{misc} subdirectory outside of \texttt{src} and do not appear in fig.\ref{fig:plantuml-code}.
+Finally, two other scripts have been used for data visualization: they employ \texttt{pandas} to fetch and analyze the csvs and \texttt{seaborn} for visualization. Since they have been developed separately from the rest of the code, they are in a \texttt{misc} subdirectory outside of \texttt{src} and do not appear in fig.\ref{fig:plantuml-code}. Inside the \texttt{misc} folder we can also find a series of ``top 15'' configurations for each of the grid searches discussed in the report, where the numerical values are provided only for the best configuration. There is a precise match in the \texttt{.csv} name that appears in the \texttt{seaborn} diagram and its related ``top 15'' \texttt{.csv} file inside \texttt{misc}. For instance, fig.\ref{fig:reacher31_grid_features_ffn_grid_search_results_plot} contains at the top the name of the \texttt{.csv} result file that generated the visualization: in the misc folder, a \texttt{.csv} file named \texttt{top\_15\_reacher31\_grid\_features\_ffn\_grid\_search\_results.csv} exists to provide only the best fifteen matches found, which only in this case are also presented here:
+
+\begin{table}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{c c c c c l c c c c}
+        \hline
+        \textbf{Epochs} & \textbf{Drop.} & \textbf{Act.} & \textbf{Lay.} & \textbf{Units} & \textbf{Feature Mode} & \textbf{Mean R2} & \textbf{Std R2} & \textbf{Mean MSE} & \textbf{Std MSE} \\
+        \hline
+        100 & 0.1 & relu & 3 & 128 & standard & 0.780703 & 0.006380 & 0.000476 & $9.62 \times 10^{-6}$ \\
+        150 & 0.1 & relu & 3 & 128 & standard & 0.780525 & 0.009090 & 0.000476 & $1.46 \times 10^{-5}$ \\
+        100 & 0.1 & relu & 3 & 128 & augmentation & 0.780037 & 0.009357 & 0.000477 & $1.61 \times 10^{-5}$ \\
+        200 & 0.1 & relu & 3 & 128 & standard & 0.778928 & 0.006703 & 0.000480 & $9.21 \times 10^{-6}$ \\
+        150 & 0.1 & relu & 3 & 128 & augmentation & 0.776807 & 0.005840 & 0.000484 & $1.01 \times 10^{-5}$ \\
+        200 & 0.1 & relu & 3 & 128 & augmentation & 0.775946 & 0.004577 & 0.000486 & $7.16 \times 10^{-6}$ \\
+        100 & 0.0 & tanh & 5 & 32 & standard & 0.775507 & 0.009142 & 0.000487 & $1.61 \times 10^{-5}$ \\
+        100 & 0.0 & relu & 3 & 64 & standard & 0.775492 & 0.009449 & 0.000487 & $1.58 \times 10^{-5}$ \\
+        150 & 0.0 & tanh & 5 & 32 & standard & 0.773674 & 0.010899 & 0.000491 & $2.04 \times 10^{-5}$ \\
+        200 & 0.1 & relu & 3 & 64 & augmentation & 0.771777 & 0.009349 & 0.000495 & $1.56 \times 10^{-5}$ \\
+        150 & 0.1 & relu & 5 & 128 & standard & 0.771339 & 0.007094 & 0.000496 & $1.17 \times 10^{-5}$ \\
+        200 & 0.0 & tanh & 5 & 32 & standard & 0.770818 & 0.011831 & 0.000497 & $2.17 \times 10^{-5}$ \\
+        200 & 0.0 & tanh & 5 & 32 & reduction & 0.770290 & 0.009354 & 0.000498 & $1.77 \times 10^{-5}$ \\
+        150 & 0.1 & relu & 5 & 128 & augmentation & 0.770185 & 0.007182 & 0.000499 & $1.02 \times 10^{-5}$ \\
+        200 & 0.0 & tanh & 3 & 32 & standard & 0.769827 & 0.012709 & 0.000499 & $2.28 \times 10^{-5}$ \\
+        \hline
+    \end{tabular}
+    }
+    \caption{\texttt{top\_15\_reacher31\_grid\_features\_ffn\_grid\_search\_results.csv} file contents}
+    \label{tab:full_metrics}
+\end{table}
+
+In any case, while numeric values are not provided, each grid search is discussed throughout.
 
 \begin{figure}[htbp]
 \centering
@@ -129,33 +160,33 @@ Finally, two other scripts have been used for data visualization: they employ \t
 \caption{\label{fig:plantuml-code}Synthetic diagram of the codebase. Made with PlantUML\autocite{roques_plantuml_2025}.}
 \end{figure}
 \subsection{Libraries used}
-\label{sec:org33d2dc5}
+\label{sec:org50e5364}
 For the sake of brevity, instead of describing each library I briefly present here the contents of the \texttt{requirements.txt} file that I used for building the virtual environment:
 
 \begin{itemize}
 \item \texttt{pandas}, \texttt{numpy}, \texttt{matplotlib} and \texttt{seaborn} are all needed for data management and visualization;
-\item \texttt{scikit-learn} was used to train \emph{KNN}, \emph{SVR} and \emph{Random Forests}. At the very end, an implementation of SVR using Rapis cuML\autocite{noauthor_welcome_nodate} was employed due to excessive training time. The installation of Rapis was done outside the \texttt{requirements.txt} file following \href{https://docs.rapids.ai/install/\#selector}{their guide};
+\item \texttt{scikit-learn} was used to train \emph{KNN}, \emph{SVR} and \emph{Random Forest}. At the very end, an implementation of SVR using Rapids cuML\autocite{noauthor_welcome_nodate} was employed due to excessive training time. The installation of Rapids was done outside the \texttt{requirements.txt} file following \href{https://docs.rapids.ai/install/\#selector}{their guide};
 \item \texttt{psutil}, \texttt{codecarbon} and \texttt{nvidia-ml-py} are responsible for measuring CPU and RAM usage/performance, codecarbon deals with carbon generation estimation and \texttt{nvidia-ml-py} is used to fetch gpu measurements;
 \item \texttt{torch} was used for neural networks training. It has been preferred over tensorflow since the latter is incompatible with my GPU.
 \end{itemize}
 \subsection{Use of generative AI}
-\label{sec:orgf0b3686}
+\label{sec:org32dbf72}
 \subsubsection{Code Generation}
-\label{sec:org9e032af}
-The creation of the first draft of python scripts for model training and testing was aided by generative artificial models, namely Gemini by Google. The contribution of the model was prominent for the first prototypes of codes and functions, while the final training scripts have all been restructured and rewritten manually. More specifically, the structure presented in \hyperref[sec:orgd9e8908]{the software section} has been thought out without the aid of any artificial intelligence. In general, artificial intelligence was used as a starting structure to build the training logic on top of. The scripts that use rapis were indeed made almost entirely through AI's guidance, as I was not familiar enough with the library to use it for the project without spending a reasonable time understanding it deeply enough.
+\label{sec:org262deaa}
+The creation of the first draft of python scripts for model training and testing was aided by generative artificial models, namely Gemini by Google. The contribution of the model was prominent for the first prototypes of codes and functions, while the final training scripts have all been restructured to match the description given in \hyperref[sec:org4f5c812]{the software section}, which has been thought out without the aid of any artificial intelligence. In general, artificial intelligence was used to get the starting structure to build the training logic on top of. The scripts that use rapids were indeed made almost entirely through AI's guidance, as I was not familiar enough with the library to use it for the project without spending a reasonable time understanding it deeply enough.
 \subsubsection{Research}
-\label{sec:org2e63338}
-Some sources, specifically those that discussed joint space partitioning and physics informed loss, were discovered through the use of Perplexity AI. Compared to code generation models, Perplexity can be more properly defined as a research assistant than a substitute to learning. This, of course, proved beneficial both in the short and in the long run. More in depth discussion about the effect of AI - especially code generation - over the project can be read in the \hyperref[sec:orgfc274c8]{mistakes section}.
+\label{sec:orgf7ccc10}
+Some sources, specifically those that discussed joint space partitioning and physics informed loss, were discovered through the use of Perplexity AI. Compared to code generation models, Perplexity can be more properly defined as a research assistant than a substitute to learning. This, of course, proved beneficial both in the short and in the long run. More in depth discussion about the effect of AI - especially code generation - over the project can be read in the \hyperref[sec:org4014269]{mistakes section}.
 \section{Research Questions}
-\label{sec:org1f392b0}
+\label{sec:orgb3ae328}
 \label{sec:questions}
 \subsection{Would neural networks really be the best bet for solving the problem?}
-\label{sec:orga24cea2}
-Going into the problem, the first question that i wanted to answer was the following: \textbf{are neural network models really the best choice for solving this problem}? The question arose from this simple idea: since in general the number of inverse differential kinematics solutions depends on the starting position and on the one we are trying to reach, \textbf{how would a model - or a group of them - perform against one single big model that tries to learn and predict the whole target function as a whole}?
+\label{sec:org4a8aadf}
+Going into the problem, the first question that I wanted to answer was the following: \textbf{are neural network models really the best choice for solving this problem}? The question arose from this simple idea: since in general the number of inverse differential kinematics solutions depends on the starting position and on the one we are trying to reach, \textbf{how would a simple model - or a group of them - perform against one big neural model that tries to learn and predict the whole target function}?
 
-In fact, a local model may be able to model particular nonlinear aspects more accurately. It may also have been the case that an ensemble of simple models could have transformed locally the nonlinear function into a linear one (technically, one that can be approximated by a linear function with sufficient precision). To answer this question I first made some tests with KNN, then I compared it to SVR as I deemed it one of the most promising non-neural models. Finally, both were compared to a Random Forest Regressor with an increasing number of estimators. The main source used to learn the usage of this models and to understand how to build and test them is the scikit-learn page itself (not considering the course slides and the provided exercices).
+In fact, a local model may be able to well adapt nonlinear aspects more accurately. It may also have been the case that an ensemble of simple models could have transformed locally the nonlinear function into a linear one (technically, one that can be approximated by a linear function with sufficient precision). To answer this question I first made some tests with KNN, then I compared it to SVR as I deemed it one of the most promising non-neural models. Finally, both were compared to a Random Forest Regressor with an increasing number of estimators. The main source used to learn the usage of these models and to understand how to build and test them is the scikit-learn page itself (not considering the course slides and the provided exercises).
 \subsection{Would manipulating the feature space have any positive effect?}
-\label{sec:org3b5f26a}
+\label{sec:orgbc044e8}
 From \autocites{luca_inverse_nodate}[][]{siciliano_foundations_2025}, we know that the analytic jacobian matrix is defined as the partial derivative of the direct kinematics vector function with respect to the joint variables \(\mathbf{q}\). Using the same notation as in \autocite{luca_inverse_nodate} we have:
 
 \begin{equation}
@@ -168,11 +199,11 @@ From it, using the chain rule we obtain
 dr = \frac{\partial f_r(q)}{\partial q}dq = J_r(q)dq
 \end{equation}
 
-Since our robots all have revolute joints only, the partial derivatives of \(q\) will likely depend on the sines and cosines of each angles. For this reason various models have been tested on an \emph{augmented} feature space, which consisted in the addition of sines and cosines for each of the joint variables into the feature space.
+Since our robots all have revolute joints only, the partial derivatives of \(q\) will likely depend on the sines and cosines of each angle. For this reason various models have been tested on an \emph{augmented} feature space, which consisted in the addition of sines and cosines for each of the joint variables into the feature space.
 
 Another related idea I had by looking at the data is that, given an initial joint configuration \(\mathbf{q}\), the initial cartesian position \(\mathbf{x}\) is in fact uniquely determined by \(\mathbf{q}\). This means, in a sense, that the information given by \(\mathbf{x}\) must depend entirely on the joint variables values. For this reason, some models have also been tested on \emph{reduced} feature spaces, which are obtained by discarding the initial \(\mathbf{x}\). What I really wanted to see is how this reduction affected the results and if it did affect them at all.
 \subsection{Would \emph{physics informed loss} create better results than a normal MSE based loss?}
-\label{sec:org764ed28}
+\label{sec:org9937e07}
 Reading through some articles\autocites{weiming_embodied_2023}[][]{dashtbayaz_physics-informed_2024}[][]{lu_neural_2022}[][]{fang_efficient_2022}, I've found out that one way to improve performance is to encode a regularization term derived from the physics laws that apply to the environment we are operating in. To replicate what I have read - in simpler terms - I added to the standard MSE loss a physics informed component controlled by \(\lambda_{pinn}\), where \emph{pinn} stands for \emph{Physics Informed Neural Network}.
 
 Using the same terminology, the complete loss function would then be the following:
@@ -183,13 +214,13 @@ L=L_j+\lambda_{pinn}L_p
 
 With \(L_j\) being a MSE loss over the joint velocities \(\mathbf{dq}\) and \(L_p\) being the physics informed loss, which I defined as the mean squared error over the given target \(\mathbf{dx}\) and the one reached by the actual inferred \(\mathbf{dq}_{pred}\).
 
-To compute the reached \(\mathbf{dx}_{pred}\), I trained a forward kinematics model to estimate the end-effector position given the joint configuration \(\mathbf{q}\). More details on this model are given in the \hyperref[sec:orge0badff]{forward kinematics section}.
+To compute the reached \(\mathbf{dx}_{pred}\), I trained a forward kinematics model to estimate the end-effector position given the joint configuration \(\mathbf{q}\). More details on this model are given in the \hyperref[sec:org4e86960]{forward kinematics section}.
 \section{Experiments}
-\label{sec:orgb3a4139}
+\label{sec:org22cd108}
 \label{sec:experiments}
 \subsection{Learning forward kinematics to augment the data}
-\label{sec:orge0badff}
-As anticipated in the \hyperref[sec:org764ed28]{research section}, I trained a forward kinematics model to compute the end effector position reached from \(\mathbf{q}\) by applying \(\mathbf{dq}_{pred}\). This was easy to train and gave good results from the start. To find the best matches I ran a simple grid search with 3 fold cross validation. The script would then pick the best model and produce a \texttt{.pth} file for it; this will be used by all the models that implement the aforementioned physics informed loss.
+\label{sec:org4e86960}
+As anticipated in the \hyperref[sec:org9937e07]{research section}, I trained a forward kinematics model to compute the end effector position reached from \(\mathbf{q}\) by applying \(\mathbf{dq}_{pred}\). This was easy to train and gave good results from the start. To find the best matches I ran a simple grid search with 3 fold cross validation. The script would then pick the best model and produce a \texttt{.pth} file for it; this will be used by all the models that implement the aforementioned physics informed loss.
 
 \label{fig:fk_pair}
 \begin{figure}[h]
@@ -206,10 +237,10 @@ As anticipated in the \hyperref[sec:org764ed28]{research section}, I trained a f
         \label{fig:scatter_best_3D_3L_tanh_0.001_reacher6}
     \end{subfigure}
     \caption{Scatter plots for the 3R planar robot (left) and the 6R robot (right)}
-    \label{fig:reacher3-train-1-comparison}
+    \label{fig:fk-scatter-comparison}
 \end{figure}
 
-Given the good results, we can expect the model to be sufficiently accurate. The model was also used to generate new synthetic data. A data augmenter script was built to generate new data according to the specifications given for the assignment. While said script was never actually used for training, I still find interesting to point out at the similarities and differences in the joint velocities and angles distributions that can be seen in the related figure. Having said that, data augmentation has been used in a similar way for training the \hyperref[sec:orgb05a52b]{mixture of experts}.
+Given the good results, we can expect the model to be sufficiently accurate. The model was also used to generate new synthetic data. A data augmenter script was built to generate new data according to the specifications given for the assignment. While said script was never actually used for training, I still find it interesting to point out the similarities and differences in the joint velocities and angles distributions that can be seen in the related figure. Having said that, data augmentation has been used in a similar way to train the \hyperref[sec:org7317ec0]{mixture of experts}.
 
 \label{fig:augmentation-comparison}
 \begin{figure}[h]
@@ -225,11 +256,11 @@ Given the good results, we can expect the model to be sufficiently accurate. The
         \includegraphics[width=\textwidth]{../images/fk_dataset_enhancement_example_dq.png}
         \label{fig:fk_dataset_enhancement_example_dq}
     \end{subfigure}
-    \caption{joint angles and velocities distribution between the augmented dataset and the original reacher3 dataset. The augmented dataset has 500\% more samples than the original one}
-    \label{fig:reacher3-train-1-comparison}
+    \caption{joint angles and velocities distributions between the augmented dataset and the original \texttt{reacher3} dataset. The augmented dataset has 500\% more samples than the original one}
+    \label{fig:datasets-distribution-comparison}
 \end{figure}
 \subsection{K-Nearest Neighbors (KNN)}
-\label{sec:org09edd9b}
+\label{sec:org26b5508}
 
 \begin{figure}[htbp]
 \centering
@@ -237,7 +268,7 @@ Given the good results, we can expect the model to be sufficiently accurate. The
 \caption{\label{fig:reacher31_knn_gs_2D_3J_results_plot}Grid search result for the reacher 3 train 1 dataset (KNN)}
 \end{figure}
 
-As it can be seen on fig.\ref{fig:reacher31_knn_gs_2D_3J_results_plot}, KNN performed relatively good with an euclidean distance function (\(p=2\) paired with a distance based weight function. The other distance tested is the manhattan distance. The violin plot shows clearly that feature reduction, while being helpful in reducing the total time and space computational complexity (for obvious reasons) it always decreases the performance, at least over the parameters that can be seen in the aforementioned figure.
+As it can be seen on fig.\ref{fig:reacher31_knn_gs_2D_3J_results_plot}, KNN performed relatively well with a euclidean distance function \(p=2\) paired with a distance based weight function. The other distance tested is the manhattan distance. The violin plot clearly shows that feature reduction, while being helpful in reducing the total time and space computational complexity (for obvious reasons) it always decreases the performance, at least over the parameters that can be seen in the aforementioned figure.
 
 Since KNN performs better when there is more data available, I considered mainly its result over the validation split of the whole train dataset instead of performing the grid search over the train dataset (with five fold cross validation this time) and a final training on the test set.
 
@@ -280,8 +311,8 @@ The results for the first dataset of the reacher four and six are shown below. S
 
 Since KNN does no substantial training, there is no significant data to be shown about its resource usage, which as we already know depends on how distances are computed and how the dataset is stored in memory.
 \subsection{Support Vector Regression (SVR)}
-\label{sec:org912bc7e}
-Contrary to my initial guesses, training the SVR \texttt{MultiOutputRegressor} proved more time consuming than any other model. This is due to the non-existent support for GPU training by \texttt{scikit-learn}, which was already discussed \hyperref[sec:org5c2ae49]{in the tools section}.
+\label{sec:orga943422}
+Contrary to my initial guesses, training the SVR \texttt{MultiOutputRegressor} proved more time consuming than any other model. This is due to the non-existent support for GPU training by \texttt{scikit-learn}, which was already discussed \hyperref[sec:org8299efb]{in the tools section}.
 
 \label{fig:SVR_PROFILES}
 \begin{figure}[h]
@@ -297,7 +328,7 @@ Contrary to my initial guesses, training the SVR \texttt{MultiOutputRegressor} p
         \includegraphics[width=\textwidth]{../images/reacher61_svr_gs_3D_6J_profile_gpu.png}
         \label{fig:reacher61_svr_gs_3D_6J_profile_gpu}
     \end{subfigure}
-    \caption{System usage profile of the same grid search run over CPU and GPU (with rapis cuML) for the reacher 6. Mind the time!}
+    \caption{System usage profile of the same grid search run over CPU and GPU (with rapids cuML) for the reacher 6. Mind the time!}
     \label{fig:svr_profiles_compared}
 \end{figure}
 
@@ -309,7 +340,7 @@ Talking about model performance, we can see from fig.\ref{fig:reacher31_grid_fea
 \caption{\label{fig:reacher31_grid_features_svr_grid_search_results_plot}Grid search result for the reacher 3 train 1 dataset (SVR)}
 \end{figure}
 
-As for the feature space modifications, this time we see how the augmented one has a nicer distribution around higher \(R^2\) values with respect to the standard feature space. This encouraged me to keep trying it over the reacher 4 and the reacher 6, obtaining a distribution of results for the augmented case which was significantly less scattered than the standard case. In that case, however, \texttt{C} and \texttt{epsilon} remained fixed, due to the conclusions I drew on the reacher 3. Given the more computationally demanding task, for SVR the number of splits was reduced to 3
+As for the feature space modifications, this time we see how the augmented one has a nicer distribution around higher \(R^2\) values with respect to the standard feature space. This encouraged me to keep trying it over the reacher 4 and the reacher 6, obtaining a distribution of results for the augmented case which was significantly less scattered than the standard case. In that case, however, \texttt{C} and \texttt{epsilon} remained fixed, due to the conclusions I drew on the reacher 3. Given the more computationally demanding task, for SVR the number of splits was reduced to 3.
 
 \label{fig:SVR_REACHER4-6}
 \begin{figure}[h]
@@ -347,13 +378,13 @@ Finally, next is a synthetic table with the results obtained with the best model
 \end{table}
 \clearpage
 \subsection{Random Forest Regression (RFR)}
-\label{sec:orgc4716aa}
+\label{sec:orgfa5e54b}
 Random forest regression is a specific type of ensemble method that utilizes decision trees to create a group of smaller, hopefully more precise regressors for the task at hand.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.9\linewidth]{../images/reacher31_rf_gs_2D_3J_results_plot.png}
-\caption{\label{fig:reacher31_rf_gs_2D_3J_results_plot}Grid search result for the reacher 3 train 1 dataset (Random Forests)}
+\caption{\label{fig:reacher31_rf_gs_2D_3J_results_plot}Grid search result for the reacher 3 train 1 dataset (Random Forest)}
 \end{figure}
 
 As it can be seen in fig.\ref{fig:reacher31_rf_gs_2D_3J_results_plot}, the search was done over number of estimators (number of trees), maximum depth of said trees and \texttt{min\_samples\_split} to decide the minimum number of samples for a node to be split up again. No further searching was done over \texttt{max\_features}, which was left at the suggested value of \texttt{1.0}.
@@ -361,11 +392,11 @@ Looking at the results, we can conclude that:
 
 \begin{itemize}
 \item The best performing value for \texttt{max\_depth} is \texttt{none}, which allows the tree to grow fully. Similar results are obtained when limiting the depth to \texttt{20};
-\item No significant improvement can be seen when augmenting the feature space. If anything, we can see a slight decrease in performance: given that random forests are memory hungry and sensitive to dataset size, I would judge the standard feature space to be better or at least as good as the augmented one. Testing on the reduced feature space dataset was not done as I already concluded that it would bring any advantage in terms of performance by looking at the previous regressors.
-\item Increasing the number of estimators provided slightly better results: having said that, as the scikit-learn pages themselves point out, ``\emph{The larger the better, but also the longer it will take to compute}'' \autocite{noauthor_111_nodate}.
+\item No significant improvement can be seen when augmenting the feature space. If anything, we can see a slight decrease in performance: given that random forests are memory hungry and sensitive to dataset size, I would judge the standard feature space to be better or at least as good as the augmented one. Testing on the reduced feature space dataset was not done as I already concluded that it would bring no advantage in terms of performance by looking at the previous regressors.
+\item Increasing the number of estimators provided slightly better results. Having said that, as the scikit-learn pages themselves point out, ``\emph{The larger the better, but also the longer it will take to compute}'' \autocite{noauthor_111_nodate}.
 \end{itemize}
 
-Similar results are found for the reacher 4 and reacher 6 robots. Images are again not presented in the report for the sake of keeping the analysis more readable. However, as for the other models seen, all images can be found in the \texttt{images} subfolder. Instead, I find it more interesting to show a comparison between the joint error scatter and the cartesian error one, which was computed used the learned forward kinematics. Even though the \(R^2\) score is not high, the cartesian error is quite low.
+Similar results are found for the reacher 4 and reacher 6 robots. Images are again not presented in the report for the sake of keeping the analysis more readable. However, as for the other models seen, all images can be found in the \texttt{images} subfolder. Instead, I find it more interesting to show a comparison between the joint error scatter and the cartesian error one, which was computed using the learned forward kinematics. Even though the \(R^2\) score is not high, the cartesian error is quite low.
 
 \begin{figure}[htbp]
 \centering
@@ -388,25 +419,25 @@ Similar results are found for the reacher 4 and reacher 6 robots. Images are aga
     \label{tab:rf_scores}
 \end{table}
 \subsection{Neural Networks}
-\label{sec:org2f6ccb4}
+\label{sec:org425ff05}
 \subsubsection{FeedForward Networks (FFN)}
-\label{sec:orgf5acd59}
-To find the best neural network model, an extensive grid search was done on the first reacher 3 dataset. Based on the results obtained from that dataset, further reasearch was done over the reacher 4 and reacher 6 dataset. For the sake of brevity, testing on the other pairs of datasets - which has been done for feedforward networks - will sadly not be explored. Obviously, all results can be found in the \texttt{images} folder. Since the final results are too interesting to be kept aside, the best configurations on the other datasets will still find their place on the final table of performances we have seen for all other models.
+\label{sec:org4eb5838}
+To find the best neural network model, an extensive grid search was done on the first reacher 3 dataset. Based on the results obtained from that dataset, further research was done over the reacher 4 and reacher 6 dataset. For the sake of brevity, testing on the other pairs of datasets - which has been done for feedforward networks - will sadly not be explored. Obviously, all results can be found in the \texttt{images} folder. Since the final results are too interesting to be kept aside, the best configurations on the other datasets will still find their place on the final table of performances we have seen for all other models.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.9\linewidth]{../images/reacher31_grid_features_ffn_grid_search_results_plot.png}
-\caption{\label{fig:reacher31_grid_features_ffn_grid_search_results_plot}Scatter plots for the reacher 3 dataset 1 (Random Forest)}
+\caption{\label{fig:reacher31_grid_features_ffn_grid_search_results_plot}Grid search for the reacher 3 dataset (FFN)}
 \end{figure}
 
 Fig.\ref{fig:reacher31_grid_features_ffn_grid_search_results_plot} shows all the parameters tested for the first dataset of the planar robot. The optimizer used is always ADAM and the learning rate - \(0.001\) if not specified - refers to its implementation in pytorch. The number of folds is always 3 and \texttt{batch\_size=128} if not specified otherwise.
 
 As we can see:
 \begin{enumerate}
-\item Both the dropout rate and the choice of \(\lambda_{pinn}\) does not prove significant, as the high scatter indicates that other parameters are responsible for the final performance.
+\item Both the dropout rate and the choice of \(\lambda_{pinn}\) do not prove significant, as the high scatter indicates that other parameters are responsible for the final performance.
 \item Augmenting the feature space does not yield any significant advantage in performance. For this reason in fact, further testing was done solely on the standard feature space.
 \item Contrary to what I expected from reading papers about similar problems\autocites{weiming_embodied_2023}[][]{fang_efficient_2022}[][]{dashtbayaz_physics-informed_2024}[][]{lu_neural_2022}, \texttt{relu} proved to be slightly better than \texttt{tanh}.
-\item Increasing the number of layers did not provide better results, whereas an higher number of units helped. The former trend can be seen even more clearly on the reacher 4 and reacher 6 grid searches - which were performed over deeper models - whereas the latter really depends on the dataset and the number of features. The best number of units oscillates between 128 and 256 depending on the dataset and the number of joints.
+\item Increasing the number of layers did not provide better results, whereas a higher number of units helped. The former trend can be seen even more clearly on the reacher 4 and reacher 6 grid searches - which were performed over deeper models - whereas the latter really depends on the dataset and the number of features. The best number of units oscillates between 128 and 256 depending on the dataset and the number of joints.
 \item The number of epochs needed was overestimated so the results do not provide any significant information. We can however conclude that at least for the reacher 3 dataset 100 epochs were more than enough. In the \texttt{images} folder there is one loss diagram where we can see how after 50 epochs train and validation losses start to diverge significantly. In the description of the image there are also the parameters of the specific model displayed, which was tested with one additional parameter, \texttt{patience} (early stopping), to determine if training would be stopped before reaching the last epoch.
 \end{enumerate}
 
@@ -431,13 +462,13 @@ What follows is a table with the best configurations trained over the entire tra
     \label{tab:ffn_scores}
 \end{table}
 \subsubsection{Mixture Of Experts (MoE)}
-\label{sec:orgb05a52b}
+\label{sec:org7317ec0}
 
-The final test I ran was, as said before, inspired by literature. What I did was test a set of small neural networks, all assigned to a specific region of the joint space. Each time a prediction has to take place first the neural network to ask about the sample is detected - simply looking at the values of the joint angles - then that model tries to output a prediction. Two main joint space subdivisions have been tried: one called \texttt{sign} which splits each joint in two separate partitions based on its sign, the other is called \texttt{quadrant} and, as the name suggests, splits the joint space in 4 parts based on the joint limits (to simplify the code quadrant splitting considers the joint limits of joints which are not the first one, which has different limits. While this procedure does not create precisely square subspaces, it is easier to work with. Moreover, making a smaller partition around the origin may help with prediction as many \(\mathbf{dq}\)) values are distributed at the center. Finally, uneven splitting is also present in the literature so it seemed like a possible solution to try in any case). Even though testing with this model was not validated properly and still at an embryonic stage, I wanted to keep a small section dedicated to it as it seemed an interesting starting point for further experimenting. More on this topic will be discussed later.
+The final test I ran was, as said before, inspired by literature. What I did was test a set of small neural networks, all assigned to a specific region of the joint space. Each time a prediction has to take place, first the neural network to ask about the sample is detected - simply looking at the values of the joint angles - then that model tries to output a prediction. Two main joint space subdivisions have been tried: one called \texttt{sign}, which splits each joint in two separate partitions based on its sign, the other called \texttt{quadrant}. The last one, as the name suggests, splits the joint space in 4 parts based on the joint limits (to simplify the code, quadrant splitting considers the joint limits of joints which are not the first one, which has different limits. While this procedure does not create precisely square subspaces, it is easier to work with. Moreover, making a smaller partition around the origin may help with prediction as many \(\mathbf{dq}\) values are distributed around the center. Finally, uneven splitting is also present in the literature so it seemed like a possible solution to try in any case). Even though testing with this model was not validated properly and still at an embryonic stage, I wanted to keep a small section dedicated to it as it seemed an interesting starting point for further testing. More on this topic will be discussed later.
 
 To account for the possibility of having few samples in a partition, the forward kinematics model is used to fill up the partitions up to a specified number of samples. The results of the grid search provide mixed results based on the type of robot we are considering:
 \begin{itemize}
-\item Sign partitioning seem to provide the best results only on the reacher 3
+\item Sign partitioning seems to provide the best results only on the reacher 3
 \item With the other two, the number of experts increases greatly (4096 with quadrant partitioning on reacher 6!). As for reacher 4, quadrant partitioning performs better but has high variability - especially since for this group of training no cross validation was done - so it's hard to conclude that quadrant is effectively better than sign partitioning.
 \item In any case, the number of fills positively correlates to the \(R^2\) score.
 \end{itemize}
@@ -462,11 +493,11 @@ To account for the possibility of having few samples in a partition, the forward
         \includegraphics[width=\textwidth]{../images/reacher61_moe_gs_3D_6J_results_plot.png}
         \label{fig:reacher61_moe_gs_3D_6J_results_plot}
     \end{subfigure}
-    \caption{Grid search results for all reachers using a Mixture Of Experts approach. Number of experts and partition mode obviously provide the same information but are both kept to both provide two different graphs for the data and to explicitly show the nubmer of experts increasing as the feature space size increases}
-    \label{fig:svr_reachers-4-6}
+    \caption{Grid search results for all reachers using a Mixture Of Experts approach. Number of experts and partition mode obviously provide the same information but are both kept to provide two different visualizations for the data and to explicitly show the number of experts increasing as the feature space size increases}
+    \label{fig:moe-grid-res}
 \end{figure}
 
-Given what we've said, I must conclude that further testing is needed to really provide a well formed and supported statement on this strategy. However, since the feedforward models seemed to be way more promising than this approach, such testing was never done. More on this can be read in the \hyperref[sec:orgfc274c8]{conclusion section}.
+Given what we've said, I must conclude that further testing is needed to really provide a well formed and supported statement on this strategy. However, since the feedforward models seemed to be more promising than this approach, such testing was never done. More on this can be read in the \hyperref[sec:org4014269]{conclusion section}.
 
 \begin{table}[htbp]
     \centering
@@ -483,27 +514,27 @@ Given what we've said, I must conclude that further testing is needed to really 
     \label{tab:moe_scores}
 \end{table}
 \section{Conclusions}
-\label{sec:org63dbd00}
+\label{sec:orgc9c9ca8}
 \label{sec:conclusions}
 
-In this last section, I will finally answer to the questions I posed at the start. Even though this report is already well over the suggested 10 pages, I still want to dedicate a section to carbon emissions due to training and to errors that were made during the whole process, as well as what could still be done and could have been done to improve the homework. In the hopes that time will be found for these sections as well, here are the findings:
+In this last section, I will finally answer the questions I posed at the start. Even though this report is already well over the suggested 10 pages, I still want to dedicate a section to carbon emissions due to training and to errors that were made during the whole process, as well as what could still be done and could have been done to improve the homework. In the hopes that time will be found for these sections as well, here are the findings:
 \subsection{Findings}
-\label{sec:orgf05f87b}
-As it can be seeing by quickly looking at the results tables provided for each model, feedforward neural networks came out as the best models to use. This is, at least, for the planar robot and the reacher 6. In fact, SVR actually performed slightly better than the FFN model on the reacher 4 dataset 1.
+\label{sec:org3ba4bb7}
+As it can be seen by quickly looking at the results tables provided for each model, feedforward neural networks came out as the best models to use. This is, at least, for the planar robot and the reacher 6. In fact, SVR actually performed slightly better than the FFN model on the reacher 4 dataset 1.
 
 To sum up, we can finally answer our initial questions:
 \begin{itemize}
-\item \textbf{Q}: Would neural networks really be the best bet for solving the problem? \textbf{A}: Generally, yes. However, the difference with SVR, while being significant in certain cases, is not as big as I initially though it to be.
+\item \textbf{Q}: Would neural networks really be the best bet for solving the problem? \textbf{A}: Generally, yes. However, the difference with SVR, while being significant in certain cases, is not as big as I initially thought it to be.
 \item \textbf{Q}: Would manipulating the feature space have any positive effect? \textbf{A}: Yes, but also it depends. Feature space augmentation proved beneficial to SVR and allowed it to close the gap with FFN models, but this is the only regressor that benefitted significantly from such an operation. As for feature space reduction: there was no significant decrease in training time; since the reduced space also did not offer better results, it can be disregarded as a viable strategy to adopt.
 \item \textbf{Q}: Would \emph{physics informed loss} create better results than a normal MSE based loss? \textbf{A}: It depends. What I initially expected when adding physics based loss to the neural models I was testing was a surge in performance of \(\approx 0.1\) points in the \(R^2\) score. As we were able to see, that was not actually the case. While \(\lambda_{pinn}\ne 0\) appeared to be the best for some datasets, it was not what I expected to see. Whether the found increase is worth the added complexity and computational cost of training a forward kinematics model and running it in parallel to compute the physics based error is not obvious.
 \end{itemize}
 \subsection{A note on carbon emissions}
-\label{sec:orgaabb312}
+\label{sec:orgaca129d}
 Considering the carbon footprint of our actions has always been important, however it surely became much more relevant in the recent years. For this reason, I added a carbon emission tracker to my system profiler (the aforementioned \texttt{codecarbon}). For this reason specifically, I think it is interesting to see what was the footprint of the roughly \textbf{3 days and 20 hours of profiled training} I counted from all the experiments I was able to keep track of (considering that certain profiles lack this information due to unsolved bugs in the profiler code).
 
-What emerges from the calculations is that \textbf{around \(0.9 Kg\) of carbon dioxide emissions have been produced by profiled training} (I am stressing the word \emph{profiled} as this does not take into account all the initial, failed and crashed attemps that were not profiled). If we assume that around the same amount has been produced by other partecipants of the research homework and estimating said number of partecipants to around 70, we get \textbf{\(63 Kg\) of total emissions for the project}. Through the converter offered by the United States Environmental Protection Agency (EPA)\autocite{us_epa_greenhouse_2015}, we can convert the total emissions to \textbf{about 160 miles or 257 kilometers driven by an average gasoline-powered passenger vehicle}. This is slightly lower than the shortest path from Rome to Florence shown by \emph{Google Maps} (\(274 km\)).
+What emerges from the calculations is that \textbf{around \(0.9 Kg\) of carbon dioxide emissions have been produced by profiled training} (I am stressing the word \emph{profiled} as this does not take into account all the initial, failed and crashed attempts that were not profiled). If we assume that around the same amount has been produced by other participants of the research homework and estimating said number of participants to around 70, we get \textbf{\(63 Kg\) of total emissions for the project}. Through the converter offered by the United States Environmental Protection Agency (EPA)\autocite{us_epa_greenhouse_2015}, we can convert the total emissions to \textbf{about 160 miles or 257 kilometers driven by an average gasoline-powered passenger vehicle}. This is slightly lower than the shortest path by car from Rome to Florence as shown by \emph{Google Maps} (\(274 km\)).
 \subsection{Mistakes in the research and testing process}
-\label{sec:orgfc274c8}
+\label{sec:org4014269}
 If I had to pick two mistakes that were made in the whole research and testing process, they would be \emph{overscoping} (i) and \emph{using AI in a completely wrong way} (ii).
 
 In fact, as it was evident from the many hints at the \texttt{images} folder and from the shallow dissertation of the mixture of experts solution, I tried and tested way too many configurations and way too many models for the project to be of reasonable scale. Many things needed to be left out, from the analysis of the second dataset, to the actual testing of the best models on Gazebo to a more in depth analysis of the gathered data. I also captured a new dataset of about fifty-thousand points for the reacher 3 planar robot which I was not able to test throughout. As mentioned before, some tests were also carried out less robustly, like the mixture of experts ones.
@@ -512,17 +543,17 @@ The second one, which I think is strictly connected to the first, has to do with
 
 If I had to redo the project from scratch, I would first of all plan ahead of time and then familiarize personally with the libraries without writing a single line of code with AI. Instead, AI could be used to get quick introductions to libraries, while still developing all the code without it.
 \subsection{Further experiments}
-\label{sec:orgc446b53}
+\label{sec:org4cad1f2}
 To conclude, I want to point out briefly at other experiments that could have been done to further solidify the results or even find better alternatives:
 
 \begin{itemize}
-\item As said in the \hyperref[sec:orgb05a52b]{dedicated section}, more testing could be done on the Mixture of Experts to confirm that it is not a good model to use for the task. Testing may also include an analysis on the performance per expert to see if any insights can be gained from it.
+\item As said in the \hyperref[sec:org7317ec0]{dedicated section}, more testing could be done on the Mixture of Experts to confirm that it is not a good model to use for the task. Testing may also include an analysis on the performance per expert to see if any insights can be gained from it.
 \item One other model it would be interesting to test is one which predicts the minimum norm solution \(\mathbf{dq}^*\) and then tries to learn the randomness of the sampling method that links such a solution to the \(\mathbf{dq}\) value we have on the datasets. I did not explore this idea due to lack of time, but I reckon it would be interesting to research.
 \item As hinted in the mistakes section, having collected a new dataset of fifty-thousand samples, it would have been interesting to compare training results obtained over this dataset and another one generated synthetically through the forward kinematics model.
 \item Finally, as it was also suggested in the assignment instructions, it would be interesting to test some of these models over a real simulation like the one provided in Gazebo.
 \end{itemize}
-\section{References}
-\label{sec:orgdcfb69d}
+\section{Bibliography}
+\label{sec:org0e5c66b}
 \label{sec:biblio}
 \printbibliography
 \end{document}
