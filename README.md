@@ -2,7 +2,7 @@
 
 ## Introduction 
 
-The following repository contains the research work and the scripts produced for the first homework of the Machine Learning course (academic year 2025/26) held by professor Luca Iocchi at Sapienza University of Rome, mainly for the course of Artificial Intelligence and Robotics (AIRO or, officially, MARR). The detailed contents of the work can be read from the report itself, which can be found inside the `report` subdirectory. 
+The following repository contains the research work and the scripts produced for the first homework of the Machine Learning course (academic year 2025/26) held by professor Luca Iocchi at Sapienza University of Rome, mainly for the course of Artificial Intelligence and Robotics (AIRO or, officially, MARR). The detailed contents of the work can be read from the report itself
 
 ## Repository structure 
 
