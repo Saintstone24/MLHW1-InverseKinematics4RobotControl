@@ -11,7 +11,6 @@ The following repository contains the research work and the scripts produced for
 ├── README.md
 ├── report/
 │   ├── src
-│   └── report.pdf
 ├── src/
 │   ├── datasets
 │   ├── ensembles
